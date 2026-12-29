@@ -1,0 +1,27 @@
+﻿ControlPad  /  Windows prototype
+
+Run ControlPad.exe from the extracted folder on your Windows laptop. The phone uses its browser. No account, internet service or installation on the phone is needed. This test build is unsigned.
+
+PAIR
+1. Connect both devices to the same trusted private Wi-Fi. For a phone hotspot, join it from Windows and select Wi-Fi. For a Windows hotspot, enable Mobile hotspot in Windows Settings, join from the phone and select the hotspot adapter after clicking Refresh.
+2. Click Start pairing. If Windows asks, allow this app only on private networks you trust. The app does not change your firewall settings.
+3. Scan the QR code with your phone camera. Compare the six digits and click Allow this phone on the laptop only if they match.
+4. Leave the browser tab open. Use Stop or Disconnect on the laptop to end access. Stop before switching networks, then refresh and pair again.
+
+PRACTICE
+Choose Practice controls on the laptop. Keep the sample window in front. On your phone tap Top, then move the horizontal spacing slider. Tap Restore to reverse your most recent adjustment. In the laptop sample click Text. Try changing size, Bold and Italic on the phone. Reset starts over. Nothing is saved to disk by the practice canvas.
+
+POWERPOINT  /  EXPERIMENTAL
+Click New PowerPoint sample on the laptop to open an unsaved sample with three selected shapes in installed desktop PowerPoint. This button creates a new presentation only when you click it. Close it without saving when finished. If it fails, try opening a blank local slide manually. Avoid important files until you have tested the controls on a copy.
+- Select 2 to 24 unrotated, on-slide objects. Start with simple rectangles. Set an equal horizontal or vertical edge gap in points. The leftmost or topmost object stays put. Alignment uses the selection's bounding box. Aligning across the wrong axis can overlap objects.
+- Highlight uniformly styled text in one text box to adjust type size (6 to 144 points), bold and italic. Mixed styles, rotated shapes, unsupported views and protected files may show only shortcuts.
+- Restore reverses the last verified adjustment for the current selection. A quick series of slider changes is grouped. After a selection change or another edit, use PowerPoint Undo if needed. If verification fails, inspect the slide. Some changes may have applied.
+- The app reads selection properties through the Windows Office object model. It sends the phone control values and a temporary identifier, not document text or images.
+- Outside practice, keep your target app in front. Shortcut behaviour depends on the app, keyboard layout and editing mode. The regular shortcut buttons send Windows input without confirming the result. Customize saves buttons locally in the phone browser for this laptop address and port.
+
+PRIVACY AND LIMITS
+Use only your own trusted network. Local HTTP and WebSocket traffic is unencrypted. Anyone able to intercept traffic may see or interfere with commands. Do not expose the port to the internet. The server listens on the selected private IPv4 address only after Start pairing. Pairing supports one controller. Invitations expire after three minutes. Confirm requests within one minute. A disconnected session can resume from the same address and browser tab for two minutes. Closing the window ends hosting.
+If the phone cannot load the page, check the network and private firewall access. Some guest networks and hotspots isolate devices. Try the other hotspot direction. Scan a new code after a network change. Bluetooth is not included.
+
+SOURCE
+The executable embeds the entire mobile interface. The source folder is optional for regular use. Build on Windows with .NET Framework 4.x and Windows PowerShell or PowerShell 7. From source run .\build.ps1 with ControlPad closed. Run .\build.ps1 -Test for the loopback test with Node 24 and the npm-bundled undici and qrcode-terminal modules. The test uses a simulated DOM and foreground profiles with real socket traffic, selection logic and practice state. The optional -Test -Browser uses a dedicated headless browser. Neither test verifies live Office or a physical phone.

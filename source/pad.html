@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101315"><title>ControlPad</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--accent:#a8f5cd;--ink:#101315;--soft:#abb4be;--panel:#212629}
+body{margin:0 auto;max-width:640px;padding:calc(16px + env(safe-area-inset-top)) 17px calc(24px + env(safe-area-inset-bottom));background:var(--ink);color:#fafafa;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+[hidden]{display:none!important}header,.row,footer,.between,#wheel{display:flex;align-items:center;gap:10px}
+header,.between,#wheel{justify-content:space-between}header{margin-bottom:24px;font-weight:700;font-size:18px;letter-spacing:-.6px}
+.logo{display:grid;grid-template-columns:10px 10px;gap:3px;transform:rotate(-9deg);margin:0 1px}
+.logo i{background:var(--accent);height:10px;border-radius:3px}.logo i:last-child{border-radius:50%;background:transparent;border:2px solid var(--accent)}
+#chip{font-size:12px;font-weight:550;letter-spacing:.2px;display:flex;align-items:center;gap:7px;color:var(--soft);max-width:54%;overflow-wrap:anywhere}
+#chip:before{content:"";flex-shrink:0;width:7px;height:7px;border-radius:50%;background:#ffbc88}
+#chip.on:before{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,8vw,39px);font-weight:630;letter-spacing:-1.6px}
+h2{font-size:22px;letter-spacing:-.6px}h3{font-size:16px}p{color:var(--soft);font-size:14px;margin:6px 0 15px}
+button,select,input{font:inherit;color:inherit;min-height:44px;border:0;border-radius:15px;background:var(--panel);padding:10px 14px}
+button{cursor:pointer;font-weight:580;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active,.down{transform:scale(.96);filter:brightness(1.3)}button:disabled{opacity:.28}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+#gate{padding:14vh 8px 0;text-align:center}#gate p{max-width:340px;margin:16px auto;font-size:16px}
+#code{display:block;font:650 46px/1.5 ui-monospace,monospace;letter-spacing:3px;color:var(--accent);margin:20px auto}
+#hint{min-height:20px}#edit{color:var(--accent);font-size:14px}
+#controls{display:grid;gap:14px}#wheel{border-radius:28px;padding:16px 18px;background:radial-gradient(ellipse at top left,#343a40,#1c2022 75%);border:1px solid #ffffff0b}
+#knob{width:clamp(116px,36vw,160px);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#ffffff60 0deg 1deg,transparent 1deg 9deg);position:relative;touch-action:none;display:grid;place-items:center;flex-shrink:0;user-select:none}
+#knob:before{content:"";position:absolute;inset:7%;border-radius:50%;background:linear-gradient(145deg,#474f55,#212528 63%);box-shadow:0 4px 7px #0009,inset 1px 1px 1px #ffffff42,inset -1px -1px 1px #000}
+#needle{position:absolute;inset:10%;border-radius:50%}#needle:before{content:"";display:block;width:4px;height:14%;border-radius:3px;margin:0 auto;background:var(--accent);box-shadow:0 0 11px var(--accent)}
+#dialIcon{position:relative;font-size:22px;color:var(--accent);font-weight:650}#dialIcon svg{width:30px;height:30px}
+#tuning{width:48%;padding:0 3px}#tune{font-size:20px;font-weight:650;letter-spacing:-.6px}
+#tuning p{font-size:12px;margin:3px 0 11px}#tuning button{background:#3a4044;flex:1;padding:5px;color:var(--accent);font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.pad{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:87px;gap:9px;text-align:left;border-radius:20px;font-size:13px;box-shadow:inset 0 1px 0 #ffffff0c;padding:13px;overflow-wrap:anywhere}
+.pad b{font-size:21px;line-height:24px;color:var(--accent)}.pad svg{color:var(--accent)}
+.primary{color:#111619;background:var(--accent)}.primary svg,.primary b{color:inherit}
+#extra{margin-top:5px}#extra h3{margin-bottom:10px}#more{display:flex;flex-wrap:wrap;gap:8px}#more button{font-size:13px}
+footer{border-top:1px solid #ffffff20;margin:18px 0 0;padding-top:14px;justify-content:space-between;gap:3px}footer button{display:grid;place-items:center;background:none;padding:8px;min-width:44px}
+#leave{color:#ffb79f;font-size:13px}
+#toast{position:fixed;width:max-content;max-width:90%;bottom:12%;left:50%;transform:translateX(-50%);background:#f5f6fd;color:#151819;padding:10px 16px;font-size:14px;font-weight:600;border-radius:30px;box-shadow:0 3px 16px #0006;pointer-events:none;z-index:4}
+#order>div{min-height:54px;border-bottom:1px solid #ffffff18;display:flex;gap:5px;align-items:center}#order label{display:flex;align-items:center;flex:1;gap:10px;line-height:1.2;overflow-wrap:anywhere}#order input{accent-color:var(--accent);width:20px;flex-shrink:0}#order button{min-width:42px;padding:8px}
+#editor .between{position:sticky;top:0;background:var(--ink);padding:10px 0;z-index:2}
+#combo{padding:22px 0;display:grid;gap:10px}#combo input,#combo select{width:100%;min-width:0}#combo p{margin:0}
+#combo .row>*{flex:1}#reset{width:100%}
+@media (min-width:560px) and (orientation:landscape){body{max-width:930px}#controls{grid-template-columns:32% 1fr}#wheel{flex-direction:column;justify-content:center}#tuning{width:100%;text-align:center}#extra{grid-column:1/-1}header{margin-bottom:6px}.pad{min-height:74px}}
+#live{background:linear-gradient(145deg,#30363b,#1c2125);padding:19px;border-radius:24px;grid-column:1/-1}
+#live .between{gap:6px}#live #kind{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:1.4px;font-weight:bold}
+#live button{background:#383e43;min-width:43px}#live button.chosen{color:#161a1e;background:var(--accent)}
+#live #revert{font-size:13px;min-height:40px;padding:8px 12px}
+#live .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0}
+#live .pair button{padding:9px;font-size:14px}
+#live .amount{font-size:34px;font-weight:650;letter-spacing:-1.2px;font-variant-numeric:tabular-nums}
+#slide{width:100%;cursor:pointer;accent-color:var(--accent);padding:0;margin:0;height:55px;touch-action:none}
+#live #feedback{margin:0 0 12px;font-size:13px;min-height:18px}
+#align button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px;gap:7px;font-size:12px}
+#align button svg{color:var(--accent);width:25px;height:25px}
+#fmt button{font-size:19px}#heavy{font-weight:800}#slant{font-style:italic}
+#live .step{padding:8px;min-width:49px;font-size:21px}
+@media(min-width:560px) and (orientation:landscape){#live:not([hidden])~#keys{grid-column:1/-1;grid-template-columns:repeat(6,1fr)}}
+</style></head>
+<body><header><div class="row"><span class="logo"><i></i><i></i><i></i><i></i></span>ControlPad</div><span id="chip">Offline</span></header>
+<section id="gate" aria-live="polite"><h2 id="message">Connecting…</h2><strong id="code"></strong><p id="help"></p></section>
+<main hidden>
+<div class="between"><h1 id="app"></h1><button id="edit">Customize</button></div><p id="hint"></p>
+<section id="controls">
+<div id="live" hidden>
+<div class="between"><span id="kind"></span><button id="revert">Restore</button></div>
+<div class="pair" id="direction"><button id="horizontal">Horizontal</button><button id="vertical">Vertical</button></div>
+<div class="between"><button id="less" class="step" aria-label="Decrease">−</button><output class="amount" id="amount"></output><button class="step" id="moreStep" aria-label="Increase">+</button></div>
+<input id="slide" type="range" min="0" max="120" step="1" aria-label="Spacing in points">
+<p id="feedback" role="status"></p>
+<div id="align" class="grid"></div><div id="fmt" class="pair"><button id="heavy">Bold</button><button id="slant">Italic</button></div>
+</div>
+<div id="wheel"><div id="knob" aria-label="Turn dial" role="group"><i id="needle"></i><span id="dialIcon"></span></div>
+<div id="tuning"><div id="tune"></div><p>Turn dial or tap below</p><div class="row"><button id="minus">−</button><button id="plus">+</button></div></div></div>
+<div id="keys" class="grid"></div><div id="extra" hidden><h3>From the active window</h3><div id="more"></div></div>
+</section>
+<section id="editor" hidden>
+<div class="between"><h2>Arrange buttons</h2><button id="done" class="primary">Done</button></div><p>Keep the ones you use. Your first button gets the accent colour.</p>
+<div id="order"></div>
+<div id="combo"><h3>Two actions, one tap</h3><p>The second shortcut runs after the first if the same window is active.</p>
+<input id="macroName" maxlength="18" placeholder="Button name" aria-label="Button name"><div class="row"><select id="first" aria-label="First action"></select><select id="second" aria-label="Second action"></select></div>
+<button id="add" class="primary">Add button</button></div><button id="reset">Restore default layout</button>
+</section>
+<footer id="media"><button id="leave">Disconnect</button></footer>
+</main><div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), main=document.querySelector('main');
+const labels={previous:'Previous',play:'Play / pause',next:'Next',mute:'Mute',louder:'Volume up',softer:'Volume down',undo:'Undo',redo:'Redo',save:'Save',bold:'Bold',italic:'Italic',underline:'Underline',find:'Find',pgup:'Page up',pgdn:'Page down',zoomin:'Zoom in',zoomout:'Zoom out',resetzoom:'Reset zoom',back:'Back',forward:'Forward',newtab:'New tab',nexttab:'Next tab',prevtab:'Previous tab',reload:'Reload',address:'Address bar',filter:'Filter',sum:'AutoSum',format:'Format cells',table:'Create table',newsheet:'New sheet',prevsheet:'Prev sheet',nextsheet:'Next sheet',center:'Center',left:'Align left',right:'Align right',pagebreak:'Page break',start:'Start show',present:'From here',slideback:'Prev slide',slideforward:'Next slide',stop:'End show',newslide:'New slide',duplicate:'Duplicate',select:'Select all',group:'Group',ungroup:'Ungroup',front:'Bring to front',rear:'Send to back',playtimeline:'Play / pause',frameleft:'Prev frame',frameright:'Next frame',marker:'Add marker',split:'Split clip',in:'Mark in',out:'Mark out'};
+const paths={previous:'M5 5v14M19 5 8 12l11 7Z',next:'M19 5v14M5 5l11 7-11 7Z',play:'M4 5v14l9-7Z M16 5v14M20 5v14',mute:'M12 4 6 9H3v6h3l6 5Z M16 10l5 5m0-5-5 5',louder:'M12 4 6 9H3v6h3l6 5Z M16 9q3 3 0 6M19 6q6 6 0 12',softer:'M12 4 6 9H3v6h3l6 5Z M16 9q3 3 0 6',save:'M4 3h12l5 5v13H4Z M8 3v6h8V3M8 20v-7h9v7',undo:'M9 4 3 10l6 6M3 10h11q7 0 7 9',redo:'M15 4l6 6-6 6M21 10H10q-7 0-7 9',find:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',filter:'M2 4h20l-8 9v6l-4 2v-8Z',split:'M12 3v18M8 7H3v10h5M16 7h5v10h-5',marker:'M5 3h14v18l-7-5-7 5Z',present:'M3 4h18v13H3Z M12 17v4M10 8l5 3-5 3Z',newslide:'M2 5h20v14H2Z M12 8v8M8 12h8',stop:'M5 5h14v14H5Z',back:'M11 5 4 12l7 7M4 12h16',forward:'M13 5l7 7-7 7M20 12H4',table:'M3 4h18v16H3Z M3 9h18M3 14h18M9 9v11M15 9v11',duplicate:'M8 8h13v13H8Z M4 16H3V3h13v1',reload:'M20 10a8 8 0 1 0-1 7M20 4v6h-6',group:'M3 3h18v18H3Z M8 8h8v8H8Z'};
+const glyphs={bold:'B',italic:'𝘐',underline:'U̲',pgup:'↑',pgdn:'↓',center:'≡',left:'⇤',right:'⇥',pagebreak:'↵',format:'Aa',sum:'Σ',newtab:'+',newsheet:'+',zoomin:'+',zoomout:'−',resetzoom:'1:1',address:'www',front:'⇧',rear:'⇩',select:'A',in:'[',out:']',ungroup:'⊞',combo:'⤷'};
+function icon(el,id){
+ el.replaceChildren();
+ const p=paths[({slideforward:'forward',slideback:'back',nexttab:'next',prevtab:'previous',nextsheet:'next',prevsheet:'previous',start:'present',playtimeline:'play',frameleft:'previous',frameright:'next'})[id]||id];
+ if(p)el.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+p+'"/></svg>';
+ else {const b=document.createElement('b');b.textContent=glyphs[id]||'◇';el.append(b)}
+}
+const fav={Practice:'play previous next mute softer louder',Excel:'sum filter format undo redo save',Browser:'newtab prevtab nexttab back forward reload',PowerPoint:'slideforward slideback present stop newslide duplicate',Illustrator:'undo redo save group ungroup front',Word:'bold italic underline undo redo save',Resolve:'playtimeline split marker in out undo',Notepad:'undo redo save find select newtab',Desktop:'play previous next mute softer louder'};
+const accents={Practice:'#a8f5cd',Excel:'#9ff3c5',Browser:'#a5ceff',PowerPoint:'#ffac86',Illustrator:'#ffcf72',Word:'#abc3ff',Resolve:'#ceadff',Notepad:'#b4e4ec',Desktop:'#a8f5cd'};
+const dials={Practice:['Volume','softer','louder','louder'],Excel:['Sheets','prevsheet','nextsheet','table'],Word:['Pages','pgup','pgdn','pgdn'],PowerPoint:['Slides','slideback','slideforward','present'],Resolve:['Frames','frameleft','frameright','split'],Desktop:['Volume','softer','louder','louder']};
+let state=null,layout,available,dial,editing=false,host='',ws,token='',closed=false,last=0,retry=0,toastTimer,macro=null;
+window.addEventListener('hashchange',()=>{if(location.hash.length>1)location.reload()});let invite=location.hash.slice(1);history.replaceState(null,'','/');
+try{if(invite)sessionStorage.removeItem('cp');else token=sessionStorage.getItem('cp')||''}catch{}
+function toast(t){clearTimeout(toastTimer);$('toast').textContent=t;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,1750)}
+function key(){return 'pad3:'+host+':'+state.app}
+function load(reset=false){
+ let stored=null;
+ try{if(!reset)stored=JSON.parse(localStorage.getItem(key()))}catch{}
+ const list=fav[state.app].split(' ');available=Array.from(new Set([...list,...state.keys]));
+ layout=stored||{order:[...available],shown:list,custom:{}};
+ if(state.app==='Notepad')labels.newtab='New file';else labels.newtab='New tab';
+}
+function save(){try{localStorage.setItem(key(),JSON.stringify(layout))}catch{toast('Layout saved for this session only')}}
+function nameOf(id){return labels[id]||layout.custom[id]?.label||id}
+function button(text,fn,parent){let el=document.createElement('button');el.textContent=text;el.onclick=fn;parent.append(el);return el}
+function signal(){if(navigator.vibrate)navigator.vibrate(9)}
+function send(text){if(!ws||ws.readyState!==1||ws.bufferedAmount>512||closed)return false;ws.send(text);return true}
+function act(id){
+ if(!state||Date.now()-last>2200||macro){toast(macro?'Finish the current shortcut first':'Waiting for the laptop');return}
+ const m=layout.custom[id];if(m)macro={...m,ctx:state.context};
+ if(!send('do:'+state.context+':'+(m?m.a:id))){macro=null;toast('Connection interrupted');return}
+ signal();
+}
+let sel=null,axis='x',waiting=false,queued=null,dragging=false,delay=null,requestTime=0;
+function cancelSlide(){
+ clearTimeout(delay);delay=null;queued=null;waiting=false;dragging=false;sel=null;
+}
+function setAxis(a){
+ if(!sel||waiting)return;
+ axis=a;queued=null;dragging=false;paintSelection(sel)
+}
+function paintSelection(s){
+ if(!s||!sel||s.token!==sel.token){cancelSlide();axis=s?.vertical?'y':'x'}
+ sel=s;
+ $('live').hidden=!s;$('wheel').hidden=!!s;
+ let practice=state?.app==='Practice';
+ $('keys').hidden=practice;$('edit').hidden=practice||editing;
+ if(!s){if(state?.app==='PowerPoint')$('hint').textContent='Select 2–24 unrotated shapes or highlight uniformly styled text on a slide.';return}
+ const type=s.mode==='text',v=axis==='y',value=type?s.size:s[axis],max=type?144:s['m'+axis],min=type?6:0;
+ $('hint').textContent=practice?'Choose Three shapes or Text on the laptop.':type?'Changes apply to the highlighted text.':'Spacing keeps the first object in place.';
+ $('kind').textContent=type?'Type size':s.count+' shapes · gap';
+ $('direction').hidden=type;$('align').hidden=type;$('fmt').hidden=!type;
+ $('horizontal').classList.toggle('chosen',!v);$('vertical').classList.toggle('chosen',v);
+ $('heavy').classList.toggle('chosen',s.bold===-1);$('slant').classList.toggle('chosen',s.italic===-1);
+ $('revert').disabled=!s.undo||waiting;
+ const bar=$('slide');bar.min=min;bar.max=Math.max(min,max);bar.disabled=max<min;
+ bar.ariaLabel=type?'Font size in points':'Spacing in points';
+ $('less').disabled=$('moreStep').disabled=bar.disabled;
+ if(dragging||waiting||queued)return;
+ bar.value=value===null?0:Math.round(value);
+ $('amount').textContent=value===null?'Mixed':value+' pt';
+ $('feedback').textContent=max<min?'No room on this axis. Try the other direction.':type?'Drag to set the font size.':value===null?'Drag to make the gaps equal.':'Drag for equal spacing. Tap + or − for 1 pt.';
+}
+function pushEdit(cmd){
+ if(!sel||!state||closed||editing||document.hidden||Date.now()-last>2200||macro)return;
+ if(waiting||delay){queued=cmd;return}
+ const tag=sel.token;
+ if(!send('do:'+state.context+':pp.'+tag+'.'+cmd)){toast('Connection interrupted');return}
+ waiting=true;requestTime=Date.now();$('revert').disabled=true;
+ delay=setTimeout(()=>{delay=null;flushEdit()},85)
+}
+function flushEdit(){
+ if(queued&&!waiting&&!delay){let cmd=queued;queued=null;pushEdit(cmd)}
+}
+function slideInput(){
+ if(!sel)return;
+ const val=$('slide').value;
+ $('amount').textContent=val+' pt';
+ $('feedback').textContent='Adjusting…';
+ pushEdit((sel.mode==='text'?'size':'g'+axis)+'.'+val)
+}
+$('slide').oninput=slideInput;
+$('slide').onpointerdown=()=>dragging=true;
+function endSlide(){dragging=false;if(!waiting&&!queued&&sel)paintSelection(sel)}
+$('slide').onpointerup=$('slide').onpointercancel=$('slide').onchange=endSlide;
+$('less').onclick=()=>{$('slide').stepDown();slideInput()};
+$('moreStep').onclick=()=>{$('slide').stepUp();slideInput()};
+$('horizontal').onclick=()=>setAxis('x');$('vertical').onclick=()=>setAxis('y');
+$('heavy').onclick=()=>pushEdit('bold.'+(sel.bold===-1?'0':'1'));
+$('slant').onclick=()=>pushEdit('italic.'+(sel.italic===-1?'0':'1'));
+$('revert').onclick=()=>pushEdit('restore');
+for(const [id,title,geom] of [
+ ['left','Left','M4 2v20M7 8h13M7 16h7'],['center','Centre','M12 2v20M3 8h18M7 16h10'],['right','Right','M20 2v20M4 8h13M10 16h7'],
+ ['top','Top','M2 4h20M8 7v13M16 7v7'],['middle','Middle','M2 12h20M8 3v18M16 7v10'],['bottom','Bottom','M2 20h20M8 4v13M16 10v7']]){
+ let b=button('',()=>pushEdit(id),$('align'));b.id='align-'+id;
+ b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+geom+'"/></svg>'+title;
+}
+
+function render(){
+ const a=state.app;
+ $('app').textContent=a;$('hint').textContent=a==='Desktop'?'Media controls · Focus a supported app to switch.':'Controls follow the active window on your PC.';
+ document.documentElement.style.setProperty('--accent',accents[a]);
+ dial=dials[a]||['Zoom','zoomout','zoomin','find'];$('tune').textContent=dial[0];icon($('dialIcon'),dial[3]);
+ $('minus').ariaLabel=labels[dial[1]];$('plus').ariaLabel=labels[dial[2]];
+ $('keys').replaceChildren();
+ layout.order.filter(id=>layout.shown.includes(id)).forEach((id,i)=>{
+ const b=button('',()=>act(id),$('keys'));b.className=i?'pad':'pad primary';b.dataset.key=id;
+ icon(b,layout.custom[id]?'combo':id);b.append(document.createTextNode(nameOf(id)))});
+ $('extra').hidden=!state.extra.length;$('more').replaceChildren();
+ for(const item of state.extra)button(item.label,()=>act(item.id),$('more'));paintSelection(state.selection);
+}
+function edit(on){
+ editing=on;$('editor').hidden=!on;$('controls').hidden=on;$('edit').hidden=on;
+ if(!on){render();return}
+ for(const s of [$('first'),$('second')]){s.replaceChildren();for(const id of available)s.add(new Option(labels[id],id))}
+ $('second').selectedIndex=1;order();
+}
+function order(){
+ $('order').replaceChildren();
+ layout.order.forEach((id,i)=>{
+  let row=document.createElement('div'),lab=document.createElement('label'),ck=document.createElement('input');
+  ck.type='checkbox';ck.checked=layout.shown.includes(id);
+  ck.onchange=()=>{if(!ck.checked&&layout.shown.length===1){ck.checked=true;toast('Keep at least one button');return}
+   layout.shown=ck.checked?[...layout.shown,id]:layout.shown.filter(k=>k!==id);save()};
+  lab.append(ck,document.createTextNode(nameOf(id)));row.append(lab);
+  if(layout.custom[id])button('×',()=>{if(layout.shown.length===1&&layout.shown[0]===id){toast('Enable another button first');return}
+   delete layout.custom[id];layout.order.splice(i,1);layout.shown=layout.shown.filter(x=>x!==id);save();order()},row).ariaLabel='Remove '+nameOf(id);
+  for(const d of [-1,1]){let b=button(d<0?'↑':'↓',()=>{layout.order.splice(i,1);layout.order.splice(i+d,0,id);save();order()},row);
+  b.disabled=!layout.order[i+d];b.ariaLabel='Move '+nameOf(id)+(d<0?' up':' down')}
+  $('order').append(row)
+ })
+}
+$('edit').onclick=()=>edit(true);$('done').onclick=()=>{edit(false);window.scrollTo(0,0)};
+$('reset').onclick=()=>{if(confirm('Restore default buttons and remove custom actions for this profile?')){load(true);save();edit(true);window.scrollTo(0,0)}};
+$('add').onclick=()=>{
+ const label=$('macroName').value.trim();if(!label){toast('Give your button a name');return}
+ const id='m'+Date.now();layout.custom[id]={label,a:$('first').value,b:$('second').value};layout.order.unshift(id);layout.shown.push(id);$('macroName').value='';save();edit(false);window.scrollTo(0,0)
+};
+let angle=0,prev=0,diff=0,turnAt=0,pointer=null;
+const knob=$('knob');
+function rotate(d){angle+=d*18;$('needle').style.transform='rotate('+angle+'deg)';act(d>0?dial[2]:dial[1])}
+function polar(e){let b=knob.getBoundingClientRect();return Math.atan2(e.clientY-b.y-b.height/2,e.clientX-b.x-b.width/2)*180/Math.PI}
+knob.onpointerdown=e=>{if(pointer!==null)return;pointer=e.pointerId;knob.setPointerCapture(pointer);prev=polar(e);diff=0};
+knob.onpointermove=e=>{if(pointer!==e.pointerId)return;const now=polar(e);diff+=(now-prev+540)%360-180;prev=now;
+ if(Math.abs(diff)>16&&Date.now()-turnAt>72){rotate(Math.sign(diff));diff=0;turnAt=Date.now()}};
+knob.onlostpointercapture=()=>pointer=null;
+$('minus').onclick=()=>rotate(-1);$('plus').onclick=()=>rotate(1);
+for(const id of ['previous','play','next','mute']){const el=button('',()=>act(id),$('media'));el.ariaLabel=labels[id];icon(el,id)}
+$('media').append($('leave'));
+
+function gate(title,help,code=''){
+ cancelSlide();main.hidden=true;$('gate').hidden=false;$('message').textContent=title;$('help').textContent=help;$('code').textContent=code;
+ $('chip').className='';$('chip').textContent=code?'Confirm on PC':'Offline';state=null;pointer=null;macro=null;
+}
+function end(title,detail){
+ closed=true;token=invite='';try{sessionStorage.removeItem('cp')}catch{}if(ws)ws.close();
+ gate(title,detail||'Scan a fresh QR code on the laptop to reconnect.')
+}
+$('leave').onclick=()=>{send('leave');end('Disconnected')};
+function connect(){
+ if(closed)return;
+ if(!invite&&!token){end('Scan to connect','Choose Start pairing on the laptop. Open the QR code with your phone’s camera.');return}
+ const socket=ws=new WebSocket('ws://'+location.host+'/pad');
+ let received=false;last=Date.now();
+ socket.onopen=()=>{if(ws===socket)send(invite?'join:'+invite:'resume:'+token)};
+ socket.onmessage=e=>{
+  if(ws!==socket||closed)return;
+  received=true;last=Date.now();let m=JSON.parse(e.data);
+  if(m.status==='denied'){end('Pairing unavailable','The code expired or a phone is already connected. Check the laptop and scan a new code.');return}
+  if(m.status==='pending'&&m.code){
+   invite='';gate('Pair with '+m.host,'Check that both screens show this number, then select Allow this phone on the laptop.',m.code.slice(0,3)+' '+m.code.slice(3));return}
+  if(m.status==='paired'){
+   retry=0;host=m.host;token=m.token;invite='';try{sessionStorage.setItem('cp',token)}catch{}send('state');return}
+  if(m.status==='state'){
+   const changed=!state||state.context!==m.context,extra=changed||JSON.stringify(state.extra)!==JSON.stringify(m.extra);
+   state=m;
+   if(changed){pointer=null;macro=null;load();edit(false);window.scrollTo(0,0)}
+   else if(extra&&!editing)render();else if(!editing)paintSelection(m.selection);
+   $('chip').textContent=host;$('chip').className='on';$('gate').hidden=true;main.hidden=false;return
+  }
+  if(m.status==='result'){
+   if(m.id.startsWith('pp.')){
+    if(!sel||m.id.split('.')[1]!==sel.token)return;
+    waiting=false;
+    if(!m.ok){queued=null;dragging=false;toast('Could not verify. Check the selection on your PC.')}
+    else flushEdit();
+    if(!waiting&&!queued)send('state');
+    return
+   }
+   if(!m.ok){macro=null;toast('Input blocked. Check focus and release modifier keys.');send('state')}
+   else if(macro&&macro.a===m.id&&!macro.pending){
+    let pair=macro;pair.pending=true;
+    setTimeout(()=>{if(macro!==pair)return;macro=null;if(state&&pair.ctx===state.context&&!document.hidden)act(pair.b)},250)
+   }
+  }
+ };
+ socket.onclose=()=>{
+  if(ws!==socket||closed)return;
+  if((token||invite)&&retry++<15){gate('Reconnecting…','Keep this tab open and check your Wi-Fi connection.');setTimeout(()=>{if(ws===socket)connect()},received?600:1300)}
+  else end('Connection ended')
+ };
+}
+setInterval(()=>{
+ if(!ws||closed)return;if(waiting&&Date.now()-requestTime>3000){cancelSlide();toast('Update timed out. Check your slide.')}
+ if(Date.now()-last>4500){if(ws.readyState<2)ws.close();return}
+ if(ws.readyState===1)send('state')
+},320);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!closed&&ws){if(ws.readyState===3)connect();else if(Date.now()-last>4000)ws.close();else send('state')}});
+connect();
+</script></body></html>
+
