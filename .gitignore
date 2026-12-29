@@ -1,0 +1,15 @@
+*.exe
+*.pdb
+*.zip
+*.log
+*.user
+*.suo
+*.local
+.env
+.env.*
+!.env.example
+.vs/
+node_modules/
+bin/
+obj/
+*-check.png
