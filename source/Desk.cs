@@ -47,6 +47,30 @@ static class Desk {
         }
         Add("Browser","back",Alt,37);Add("Browser","forward",Alt,39);Add("Browser","newtab",Ctrl,'T');Add("Browser","nexttab",Ctrl,9);Add("Browser","prevtab",Ctrl,Shift,9);
         Add("Browser","reload",Ctrl,'R');Add("Browser","address",Ctrl,'L');
+        Map["Canva home"]=Map["Browser"];
+        foreach(var app in new[]{"Canva","Google Slides","Google Docs","Google Sheets"}){
+            Add(app,"undo",Ctrl,'Z');Add(app,"redo",Ctrl,'Y');Add(app,"bold",Ctrl,'B');Add(app,"italic",Ctrl,'I');Add(app,"underline",Ctrl,'U');
+        }
+        foreach(var app in new[]{"Canva","Google Slides"}){
+            Add(app,"duplicate",Ctrl,'D');
+            foreach(var pair in new[]{new {id="west",key=37},new {id="north",key=38},new {id="east",key=39},new {id="south",key=40}}){
+                Add(app,pair.id,pair.key);Add(app,"fast"+pair.id,Shift,pair.key);
+            }
+        }
+        Add("Canva","group",Ctrl,'G');Add("Canva","ungroup",Ctrl,Shift,'G');
+        Add("Canva","textbox",'T');Add("Canva","rectangle",'R');Add("Canva","circle",'C');Add("Canva","line",'L');
+        Add("Canva","raise",Ctrl,221);Add("Canva","lower",Ctrl,219);
+        Add("Google Slides","newslide",Ctrl,'M');Add("Google Slides","group",Ctrl,Alt,'G');Add("Google Slides","ungroup",Ctrl,Alt,Shift,'G');
+        Add("Google Slides","slideback",33);Add("Google Slides","slideforward",34);
+        Add("Google Docs","pgup",33);Add("Google Docs","pgdn",34);Add("Google Docs","find",Ctrl,'F');
+        Add("Google Docs","center",Ctrl,Shift,'E');Add("Google Docs","left",Ctrl,Shift,'L');Add("Google Docs","right",Ctrl,Shift,'R');
+        Add("Google Docs","bullets",Ctrl,Shift,'8');Add("Google Docs","numbers",Ctrl,Shift,'7');
+        Add("Google Sheets","prevsheet",Alt,38);Add("Google Sheets","nextsheet",Alt,40);Add("Google Sheets","row",Shift,32);Add("Google Sheets","column",Ctrl,32);Add("Google Sheets","find",Ctrl,'F');
+        Add("YouTube","video",'K');Add("YouTube","rewind",'J');Add("YouTube","skip",'L');Add("YouTube","captions",'C');
+        Add("YouTube","vmute",'M');Add("YouTube","theater",'T');Add("YouTube","fullscreen",'F');
+        foreach(var app in new[]{"Canva","Google Slides","Google Docs","Google Sheets","YouTube"}){
+            Add(app,"prevtab",Ctrl,Shift,9);Add(app,"nexttab",Ctrl,9);
+        }
         Add("Excel","filter",Ctrl,Shift,'L');Add("Excel","sum",Alt,187);Add("Excel","format",Ctrl,'1');Add("Excel","table",Ctrl,'T');Add("Excel","newsheet",Shift,122);
         Add("Excel","prevsheet",Ctrl,33);Add("Excel","nextsheet",Ctrl,34);
         Add("Word","center",Ctrl,'E');Add("Word","left",Ctrl,'L');Add("Word","right",Ctrl,'R');Add("Word","pagebreak",Ctrl,13);
@@ -111,6 +135,7 @@ static class Desk {
 #endif
         return null;
     }
+    static WebApps web=WebApps.None;
     static IntPtr previous;static string profile,context;
     internal static string Snapshot(JavaScriptSerializer json){
         IntPtr w=GetForegroundWindow();int pid;GetWindowThreadProcessId(w,out pid);
@@ -120,11 +145,13 @@ static class Desk {
         #if TEST
         if(Tests.App!="")app=Tests.App;
 #endif
-        if(w!=previous||app!=profile||context==null){previous=w;profile=app;live=new Live();context=Link.Secret().Substring(0,12);}
-        Current=app;if(app!="Practice"&&app!="PowerPoint")Discover(w,app);
+        var tab=app=="Browser"?WebApps.Current(w):WebApps.None;
+        if(tab.App!="")app=tab.App;
+        if(w!=previous||app!=profile||context==null||!web.Same(tab)){web=tab;previous=w;profile=app;live=new Live();context=Link.Secret().Substring(0,12);}
+        Current=app;if(tab.App==""&&app!="Practice"&&app!="PowerPoint")Discover(w,app);
         var selection=live.Describe(Scene());
         lock(guard){
-            var found=Discovery&&app!="Desktop"&&app!="Browser"&&scanWindow==w?discovered:new List<Found>();
+            var found=tab.App==""&&Discovery&&app!="Desktop"&&app!="Browser"&&scanWindow==w?discovered:new List<Found>();
             return json.Serialize(new{status="state",app=app,context=context,selection=selection,
                 keys=Map.ContainsKey(app)?Map[app].Keys.ToArray():new string[0],
                 extra=found.Select(v=>new{v.id,v.label}).ToArray()});
@@ -133,10 +160,18 @@ static class Desk {
     internal static bool Execute(string ctx,string id){
                 if(context==null||ctx!=context)return false;
 #if TEST
-        if(Tests.App!=profile)return false;
+        if(Tests.App!=(web.App==""?profile:"Browser"))return false;
 #else
         if(previous==IntPtr.Zero||GetForegroundWindow()!=previous)return false;
 #endif
+        if(web.App!=""&&!Map["*"].ContainsKey(id)){
+            if(!Map[profile].ContainsKey(id))return false;
+            if(web.Editor&&id!="prevtab"&&id!="nexttab"&&!WebApps.PageFocused(previous,profile,id))return false;
+            if(!web.Same(WebApps.Current(previous)))return false;
+#if !TEST
+            if(GetForegroundWindow()!=previous)return false;
+#endif
+        }
         if(id.StartsWith("pp.",StringComparison.Ordinal)){
             bool verified=live.Apply(id,Scene,delegate{
 #if TEST

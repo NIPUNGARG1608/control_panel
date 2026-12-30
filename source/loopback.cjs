@@ -34,11 +34,54 @@ async function test(){
  await host('approve:'+await host('match'));await until(()=>js('state?.app==="Excel"'));
  console.log('QR, HTTP, phone JS, second device exclusion, approval passed');
  els.plus.click();await until(async()=>await host('history')==='nextsheet');
+ const site=async(url,profile)=>{
+   await host('address:'+url);await until(()=>js('state.app')===profile);
+   assert(!js('JSON.stringify(state)').includes('PrivateDemo'));
+   assert(js('available.every(id=>labels[id]&&state.keys.includes(id))'));
+   assert(js('dial.slice(1,3).every(id=>available.includes(id))'));
+ };
+ await host('app:Browser');await until(()=>js('state.app==="Browser"'));
+ await site('https://www.canva.com/','Canva home');
+ await site('https://www.canva.com/design/PrivateDemo/Test_ab-1/edit?token=secret#page=8','Canva');
+ assert(!js('JSON.stringify(state)').includes('secret'));
+ assert(!els.move.hidden&&els.wheel.hidden);
+ js("act('rectangle')");await until(async()=>await host('history')==='nextsheet,rectangle');
+ els.fast.click();els.east.click();await until(async()=>await host('history')==='nextsheet,rectangle,fasteast');
+ els.touch.setPointerCapture=()=>{};
+ els.fine.click();
+ els.touch.onpointerdown({pointerId:1,clientX:1,clientY:2,target:{id:'touch'}});
+ els.touch.onpointermove({pointerId:1,clientX:4,clientY:42});
+ els.touch.onpointerup({pointerId:1});
+ await until(async()=>(await host('history')).endsWith(',south'));
+ const first=js('state.context');
+ await host('address:canva.com/design/PrivateDemo2/edit');
+ js("send('do:'+state.context+':duplicate')");
+ await until(()=>js('state.context')!==first);
+ assert.equal(js("state.app"),'Canva');
+ await host('focus:type');js("act('circle')");await wait(140);
+ await host('focus:toolbar');js("act('duplicate')");await wait(140);
+ await host('focus:page');js("send('do:'+state.context+':notarealkey')");await wait(140);
+ assert.equal(await host('history'),'nextsheet,rectangle,fasteast,south');
+ await site('www.canva.com/design/PrivateDemo/token/view','Canva home');
+ await site('https://canva.com.bad.test/design/PrivateDemo/edit','Browser');
+ for(const spoof of ['https://canva.com@invalid.test/design/PrivateDemo/edit','https://invalid.test/?next=www.canva.com/design/PrivateDemo/edit','http://canva.com/design/PrivateDemo/edit','canva.com:8080/design/PrivateDemo/edit','https://docs.google.com/presentation/d/PrivateDemo/view','https://www.youtube.com/results?search_query=watch']){
+   await host('address:'+spoof);await wait(385);assert.equal(js('state.app'),'Browser');
+ }
+ await site('docs.google.com/document/u/1/d/PrivateDemo/edit','Google Docs');
+ await site('docs.google.com/presentation/d/PrivateDemo/edit#slide=id.test','Google Slides');
+ assert(!els.move.hidden);
+ await site('https://docs.google.com/spreadsheets/d/PrivateDemo/edit?gid=0','Google Sheets');
+ await site('youtube.com/watch?v=PrivateDemo&t=4','YouTube');els.plus.click();
+ await until(async()=>(await host('history')).endsWith(',skip'));
+ els.prevTab.click();await until(async()=>(await host('history')).endsWith(',prevtab'));
+ await host('web:off');await until(()=>js('state.app==="Browser"'));
+ await host('web:on');await until(()=>js('state.app==="YouTube"'));
+ console.log('Canva, Google editors, YouTube, privacy, focus and stale tab checks passed');
  await host('app:Practice');await until(()=>js("sel?.mode==='shapes'"));
  assert.equal(els.live.hidden,false);assert.equal(els.wheel.hidden,true);
  const old=js('sel.token');els.align.children[3].click();await until(()=>js('sel.undo&&!waiting'));
  js("for(let i=0;i<51;i++){$('slide').value=i;slideInput()}");
- await until(()=>js('sel.x===50&&!waiting'));els.revert.click();await until(()=>js('sel.x===null&&!waiting'));
+ await until(()=>js('sel.x===50&&!waiting'));await until(()=>!els.revert.disabled);els.revert.click();await until(()=>js('sel.x===null&&!waiting'));
  els.vertical.click();js("$('slide').value=12;slideInput()");await until(()=>js('sel.y===12&&!waiting'));
  js("pushEdit('gy.500')");await until(()=>js("!waiting"));assert.equal(js('sel.y'),12);
  console.log('Alignment, continuous adjustment, restore, vertical axis and overflow rejection passed');
@@ -52,5 +95,5 @@ async function test(){
  els.leave.click();await until(async()=>await host('status')==='Ready');
  assert.equal(await probe(invite),'denied');console.log('Reconnect, disconnect and retired invite rejection passed');
 }
-const timer=setTimeout(()=>{child.kill();process.exit(2)},23000);
+const timer=setTimeout(()=>{child.kill();process.exit(2)},39000);
 test().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{clearTimeout(timer);child.stdin.end('quit\n');setTimeout(()=>process.exit(),250)});

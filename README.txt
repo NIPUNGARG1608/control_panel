@@ -8,6 +8,13 @@ PAIR
 3. Scan the QR code with your phone camera. Compare the six digits and click Allow this phone on the laptop only if they match.
 4. Leave the browser tab open. Use Stop or Disconnect on the laptop to end access. Stop before switching networks, then refresh and pair again.
 
+WEB APPS  /  0.2 beta
+After updating, close the old Windows app and phone tab. Start the new executable and scan a fresh QR code. Keep Detect web apps from address bar switched on.
+- Open a Canva design in Chrome or Edge, click an element in the editor and use the phone's arrows or swipe pad. Choose Large for Shift + arrow. Exit text editing before inserting shapes. The dashboard and view-only links keep browser controls.
+- Edit a Google Slides presentation to move selected objects. Google Docs and Sheets editors have formatting and navigation buttons. On a YouTube watch page, click the player first and use the seek dial.
+- The Windows app checks the active browser address locally through Windows accessibility while connected. It sends a short profile name to the phone. It does not send or log the address, tab title, design text or browsing history. Use the checkbox to turn detection off for this session.
+- Keep the address bar visible and click the page. If the profile stays on Browser, try a standard, non-full-screen Chrome or Edge window. Unknown sites get normal browser controls. If the site or browser does not expose enough information to identify focus, web shortcuts may be blocked. Keyboard shortcuts can vary by app, keyboard, language and current focus. Test on a copy first. This version cannot inspect selected Canva objects or verify that a website applied a shortcut.
+
 PRACTICE
 Choose Practice controls on the laptop. Keep the sample window in front. On your phone tap Top, then move the horizontal spacing slider. Tap Restore to reverse your most recent adjustment. In the laptop sample click Text. Try changing size, Bold and Italic on the phone. Reset starts over. Nothing is saved to disk by the practice canvas.
 

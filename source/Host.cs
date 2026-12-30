@@ -87,7 +87,7 @@ sealed class Host : Form {
         else foot.Text=state=="Connected"?"Active   ·   "+Desk.Current+"          Last input   ·   "+Desk.LastAction:"Reopen the same tab within two minutes, or disconnect and pair again.";
     }
     public Host(){
-        Text="ControlPad";AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
+        Text="ControlPad 0.2  /  Web apps";AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
         ClientSize=new Size(714,583);StartPosition=FormStartPosition.CenterScreen;MaximizeBox=false;FormBorderStyle=FormBorderStyle.FixedSingle;
         BackColor=Color.FromArgb(246,248,251);Font=Face(14,false);
         var mark=TextAt("C",26,20,40,40,28,true);mark.BackColor=ink;mark.ForeColor=mint;mark.TextAlign=ContentAlignment.MiddleCenter;
@@ -117,9 +117,11 @@ sealed class Host : Form {
         device=TextAt("",302,286,382,42,14,true);
         primary=Btn("",306,342,219,50,true,StartOrApprove);
         secondary=Btn("Stop",537,342,142,50,false,()=>{if(link!=null&&link.Status=="Confirm"){link.Reset();UpdateView();}else End();});
-        discover=new CheckBox{Text="Discover supported buttons in the active app",Location=new Point(30,416),AutoSize=true,Checked=true,Font=Face(14,false)};Controls.Add(discover);discover.CheckedChanged+=(o,e)=>Desk.Discovery=discover.Checked;
+        discover=new CheckBox{Text="Discover desktop buttons",Location=new Point(30,416),AutoSize=true,Checked=true,Font=Face(14,false)};Controls.Add(discover);discover.CheckedChanged+=(o,e)=>Desk.Discovery=discover.Checked;
+        var web=new CheckBox{Text="Detect web apps from address bar",Location=new Point(245,416),AutoSize=true,Checked=true,Font=Face(14,false)};
+        Controls.Add(web);web.CheckedChanged+=(o,e)=>WebApps.Enabled=web.Checked;
         var help=Btn("Connection help",525,412,159,32,false,()=>MessageBox.Show(this,
-            "Shared Wi-Fi  ·  Join the same trusted network. Choose Wi-Fi on this laptop.\n\nPhone hotspot  ·  Switch on the phone hotspot and join it from Windows. Choose Wi-Fi and scan the QR using that same phone.\n\nWindows hotspot  ·  Turn on Mobile hotspot in Windows Settings. Join it from your phone. Refresh and choose the hotspot adapter.\n\nIf the phone cannot reach the laptop, check Windows Firewall access for this app on private networks. Avoid guest Wi-Fi and isolated hotspots. Try the other hotspot direction.\n\nOnly use a network you trust. HTTP and WebSocket traffic is unencrypted. Stop ends the session. Switching networks requires a new pairing.","Connection help"));
+            "Shared Wi-Fi  ·  Join the same trusted network. Choose Wi-Fi on this laptop.\n\nPhone hotspot  ·  Switch on the phone hotspot and join it from Windows. Choose Wi-Fi and scan the QR using that same phone.\n\nWindows hotspot  ·  Turn on Mobile hotspot in Windows Settings. Join it from your phone. Refresh and choose the hotspot adapter.\n\nIf the phone cannot reach the laptop, check Windows Firewall access for this app on private networks. Avoid guest Wi-Fi and isolated hotspots. Try the other hotspot direction.\n\nWeb apps  -  Open a Canva design in Chrome, then click the canvas. Supported editors and YouTube videos get their own controls. The active address stays on this PC. Turn detection off to use the standard browser controls.\n\nOnly use a network you trust. HTTP and WebSocket traffic is unencrypted. Stop ends the session. Switching networks requires a new pairing.","Connection help"));
         foot=TextAt("",26,456,663,50,14);foot.ForeColor=gray;
         Practice sandbox=null;
         Btn("Practice controls",30,508,190,46,true,()=>{

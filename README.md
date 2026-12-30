@@ -1,9 +1,11 @@
 # ControlPad for Windows
 
-Use your phone as a control surface for the app in front of you. Select multiple shapes in PowerPoint to adjust their spacing, then highlight text to switch to font controls. Try the same gestures on the built-in practice canvas first.
+Turn your phone into a control pad for the app or browser tab in front of you. In a Canva design, swipe to move a selected element. Switch to a YouTube video and the phone becomes a playback controller.
 
-**Windows beta · v0.1.0-beta.1**  
-[Download ControlPad.exe](https://github.com/NIPUNGARG1608/control_panel/releases/download/v0.1.0-beta.1/ControlPad.exe) · [All releases](https://github.com/NIPUNGARG1608/control_panel/releases) · [Setup and troubleshooting](README.txt)
+**Windows beta · 0.2**  
+[Download ControlPad.exe](https://github.com/NIPUNGARG1608/control_panel/raw/refs/heads/main/downloads/ControlPad.exe) · [Setup and troubleshooting](README.txt)
+
+Upgrading from 0.1? Close the previous app and phone tab, open the new executable, then scan a fresh QR code. No browser extension is required.
 
 ## First connection
 
@@ -18,6 +20,9 @@ No phone app or cloud account is needed for pairing. Use **Disconnect** or close
 
 | Mode | Controls |
 | --- | --- |
+| Canva design editor | Swipe or tap arrows to move a selected object. Use fine or large steps, duplicate, group, add text and insert shapes. |
+| Google Slides, Docs and Sheets editors | Object nudging, text formatting or spreadsheet navigation, depending on the active tab |
+| YouTube watch page | Seek in ten-second steps, play, pause and toggle captions |
 | Practice | Sample shapes and text with live changes and restore |
 | Desktop PowerPoint · experimental | Select 2–24 unrotated shapes on the slide for equal gaps and alignment. Highlight uniformly styled text for size, bold and italic. |
 | Excel, Word, PowerPoint, Illustrator, Resolve, Notepad and browsers | Foreground app shortcuts, a dial and saved button layouts |
@@ -25,11 +30,17 @@ No phone app or cloud account is needed for pairing. Use **Disconnect** or close
 
 **New PowerPoint sample** opens an unsaved slide in desktop PowerPoint. Use that or a disposable copy for testing. Keep the intended app in front. Regular shortcut buttons send input to Windows and cannot verify the result. The selection controls read back the updated properties.
 
+## Browser detection
+
+Leave **Detect web apps from address bar** enabled. In a normal Chrome or Edge window, open a Canva design in edit mode and click the canvas. Select an element before using the move pad. Leave text editing before using shape commands. The dashboard and view-only links keep browser controls. For YouTube, click the video player before using its shortcuts.
+
+ControlPad reads the active address locally through Windows accessibility while connected. It sends the profile name and allowed controls to the phone. Addresses stay on the PC. You can turn off detection in the Windows window. If the browser hides the address bar or does not expose it to Windows, the app falls back to browser controls. Shortcuts depend on focus and the website. ControlPad cannot inspect the selected Canva object or verify the effect of web shortcuts.
+
 ## Limits and safety
 
 This is an unsigned prototype. The host listens on one selected private IPv4 address after pairing starts. Only approve your own phone. Traffic uses unencrypted local HTTP and WebSockets. Avoid public and shared networks, never forward the port, and stop sharing before changing networks. Some hotspots block communication between devices.
 
-Automated loopback tests use the embedded phone script, a simulated screen and the practice model. Real phone connectivity, live Office integration and individual app shortcuts still need hands-on validation. Bluetooth is outside this build.
+Automated loopback tests use the embedded phone script, a simulated screen and the practice model. Web profile tests use simulated addresses and keyboard focus. Live Chrome editing, Office integration and device compatibility still need hands-on validation. Bluetooth is outside this build.
 
 ## Build and test
 
@@ -41,3 +52,9 @@ On Windows with the .NET Framework 4.x compiler, run the following from the repo
 ```
 
 The first command generates `ControlPad.exe` in the repository root. The test also needs Node 24 and the npm-bundled undici and qrcode-terminal modules. See [README.txt](README.txt) for browser testing and network troubleshooting.
+
+## Download verification
+
+SHA-256 of the standalone Windows beta in `downloads/`
+
+`b1419af0bca3e57ca5a8918597755a638b192cd3307c2ef9a908b500a1bc8189`
