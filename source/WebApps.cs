@@ -7,20 +7,33 @@ using System.Runtime.InteropServices;
 internal sealed class WebApps {
     public static volatile bool Enabled=true;
     readonly string key;
+    internal readonly string Site;
     internal readonly string App;
-    WebApps(string app,string identity){App=app;key=identity;}
+    WebApps(string app,string identity,string site=""){App=app;key=identity;Site=site;}
     internal static readonly WebApps Plain=new WebApps("Browser","");
     internal static readonly WebApps None=new WebApps("","");
-    internal bool Same(WebApps other){return other!=null&&other.App==App&&key==other.key;}
+    internal bool Same(WebApps other){return other!=null&&other.App==App&&key==other.key&&Site==other.Site;}
     internal bool Editor {get{return App!=""&&App!="Browser"&&App!="Canva home";}}
     internal static WebApps Parse(string value){
         if(String.IsNullOrWhiteSpace(value)||value.Length>8192)return Plain;
         var raw=value.Trim();
         if(raw.IndexOfAny(new[]{'\\','\n','\r','\t',' '})>=0)return Plain;
-        if(!raw.StartsWith("https://",StringComparison.OrdinalIgnoreCase))raw="https://"+raw;
+        if(!raw.Contains("://"))raw="https://"+raw;
         Uri u;
-        if(!Uri.TryCreate(raw,UriKind.Absolute,out u)||u.Scheme!="https"||!u.IsDefaultPort||u.UserInfo.Length!=0)return Plain;
+        if(!Uri.TryCreate(raw,UriKind.Absolute,out u)||(u.Scheme!="https"&&u.Scheme!="http")||u.UserInfo.Length!=0||String.IsNullOrEmpty(u.Host))return Plain;
         string host=u.IdnHost.ToLowerInvariant(),path=u.AbsolutePath;
+        // Keep the origin and exact page local. Only a keyed layout ID leaves this process.
+        var fallback=new WebApps("Browser",u.AbsoluteUri,u.GetLeftPart(UriPartial.Authority));
+        if(u.Scheme!="https"||!u.IsDefaultPort)return fallback;
+        if(host=="www.figma.com"||host=="figma.com"){
+            if(Regex.IsMatch(path,@"^/(design|file)/[\w-]+(?:/|$)"))return new WebApps("Figma",path);
+        }
+        if((host=="www.notion.so"||host=="notion.so")&&path!="/"&&Regex.IsMatch(path,@"[a-fA-F0-9]{32}/?$"))
+            return new WebApps("Notion",path);
+        if(host=="github.com"&&Regex.IsMatch(path,@"^/[\w.-]+/[\w.-]+(?:/(?:tree|blob)/.+)?/?$")&&
+           !Regex.IsMatch(path,@"^/(settings|features|orgs|users|marketplace|topics|search|collections|login|security|notifications)/"))
+            return new WebApps("GitHub",path);
+        if(host=="open.spotify.com")return new WebApps("Spotify Web",path);
         if(host=="www.canva.com"||host=="canva.com"){
             if(Regex.IsMatch(path,@"^/design/[a-zA-Z0-9_-]+/(?:[a-zA-Z0-9_-]+/)?edit/?$"))
                 return new WebApps("Canva",path);
@@ -34,7 +47,9 @@ internal sealed class WebApps {
             var m=Regex.Match(u.Query,@"[?&]v=([A-Za-z0-9_-]+)(?:&|$)");
             if(m.Success)return new WebApps("YouTube",m.Groups[1].Value);
         }
-        return Plain;
+        if((host=="youtube.com"||host=="www.youtube.com")&&Regex.IsMatch(path,@"^/(shorts|live)/[\w-]+/?$"))
+            return new WebApps("YouTube",path);
+        return fallback;
     }
 #if !TEST
     static IntPtr cachedWindow;
@@ -43,6 +58,7 @@ internal sealed class WebApps {
     static readonly Condition barFilter=new AndCondition(
         new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.Edit),
         new OrCondition(
+            new PropertyCondition(AutomationElement.AutomationIdProperty,"urlbar-input"),
             new PropertyCondition(AutomationElement.AutomationIdProperty,"view_1012"),
             new PropertyCondition(AutomationElement.AutomationIdProperty,"view_1017"),
             new PropertyCondition(AutomationElement.AutomationIdProperty,"addressEditBox"),
@@ -106,6 +122,7 @@ internal sealed class WebApps {
     }
     static bool CanType(string app,string id){
         if(app=="Google Docs"||app=="Google Sheets")return true;
-        return id=="undo"||id=="redo"||id=="bold"||id=="italic"||id=="underline";
+        return id=="common.copy"||id=="common.select"||id=="common.undo"||id=="common.find"||id=="common.redo"||
+            id=="inline"||id=="find"||id=="undo"||id=="redo"||id=="bold"||id=="italic"||id=="underline";
     }
 }

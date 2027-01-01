@@ -70,11 +70,28 @@ footer{border-top:1px solid #ffffff20;margin:18px 0 0;padding-top:14px;justify-c
 @media(min-width:560px) and (orientation:landscape){#move:not([hidden]){grid-column:1/2}#controls:has(#move:not([hidden])){grid-template-columns:42% 1fr}#move .between{flex-wrap:wrap}#touch{height:150px}}
 #tabs{display:flex;gap:10px;margin-top:15px}#tabs button{flex:1;font-size:13px;color:var(--accent)}
 @media(max-width:400px){#app{font-size:clamp(24px,7vw,29px)}#edit{padding:9px;font-size:13px}}
+#toolbox{margin:0 0 14px}
+#toolbox select{width:100%;color:var(--accent);font-weight:600;padding:9px 12px;cursor:pointer}
+#scrollbar{display:flex;align-items:center;gap:7px;background:var(--panel);padding:6px;border-radius:18px;margin-top:9px}
+#scrollbar button{width:22%;padding:6px;background:#ffffff12;color:var(--accent);font-size:22px;touch-action:none;-webkit-touch-callout:none}
+#scrollStrip{flex:1;text-align:center;color:var(--soft);font-size:13px;touch-action:none;user-select:none;-webkit-user-select:none;line-height:1.3;padding:6px 0}
+#scrollStrip strong{display:block;color:var(--accent);font-size:14px}
+#nickname{width:100%;margin:8px 0}
 </style></head>
 <body><header><div class="row"><span class="logo"><i></i><i></i><i></i><i></i></span>ControlPad</div><span id="chip">Offline</span></header>
 <section id="gate" aria-live="polite"><h2 id="message">Connecting…</h2><strong id="code"></strong><p id="help"></p></section>
 <main hidden>
 <div class="between"><h1 id="app"></h1><button id="edit">Customize</button></div><p id="hint"></p>
+<div id="toolbox">
+<select id="mode" aria-label="Control layout">
+<option value="Auto">Auto · App controls</option><option value="Read">Read · Pages and zoom</option>
+<option value="Edit">Edit · Text and selection</option><option value="Present">Present · Slides</option>
+<option value="Navigate">Navigate · Arrows</option><option value="Media">Media · Playback and volume</option>
+</select>
+<div id="scrollbar"><button id="scrollUp" aria-label="Scroll up">↑</button>
+<div id="scrollStrip"><strong>Scroll</strong>Swipe or hold an arrow</div>
+<button id="scrollDown" aria-label="Scroll down">↓</button></div>
+</div>
 <section id="controls">
 <div id="move" hidden>
 <div class="between"><h3>Move selection</h3><div class="row"><button id="fine" class="chosen" aria-pressed="true">Fine</button><button id="fast" aria-pressed="false">Large</button></div></div>
@@ -95,6 +112,7 @@ footer{border-top:1px solid #ffffff20;margin:18px 0 0;padding-top:14px;justify-c
 </section>
 <section id="editor" hidden>
 <div class="between"><h2>Arrange buttons</h2><button id="done" class="primary">Done</button></div><p>Keep the ones you use. Your first button gets the accent colour.</p>
+<input id="nickname" maxlength="24" placeholder="Name this app or site" aria-label="Layout name">
 <div id="order"></div>
 <div id="combo"><h3>Two actions, one tap</h3><p>The second shortcut runs after the first if the same window is active.</p>
 <input id="macroName" maxlength="18" placeholder="Button name" aria-label="Button name"><div class="row"><select id="first" aria-label="First action"></select><select id="second" aria-label="Second action"></select></div>
@@ -118,16 +136,69 @@ function icon(el,id){
 const fav={Canva:'duplicate group ungroup textbox rectangle circle undo redo line','Canva home':'newtab prevtab nexttab back forward reload','Google Slides':'newslide duplicate group undo redo ungroup','Google Docs':'bold italic underline undo redo bullets','Google Sheets':'row column find undo redo bold',YouTube:'video rewind skip captions vmute fullscreen',Practice:'play previous next mute softer louder',Excel:'sum filter format undo redo save',Browser:'newtab prevtab nexttab back forward reload',PowerPoint:'slideforward slideback present stop newslide duplicate',Illustrator:'undo redo save group ungroup front',Word:'bold italic underline undo redo save',Resolve:'playtimeline split marker in out undo',Notepad:'undo redo save find select newtab',Desktop:'play previous next mute softer louder'};
 const accents={Canva:'#8eeaf2','Canva home':'#8eeaf2','Google Slides':'#ffd27c','Google Docs':'#a7cbff','Google Sheets':'#90ebbd',YouTube:'#ff9e9e',Practice:'#a8f5cd',Excel:'#9ff3c5',Browser:'#a5ceff',PowerPoint:'#ffac86',Illustrator:'#ffcf72',Word:'#abc3ff',Resolve:'#ceadff',Notepad:'#b4e4ec',Desktop:'#a8f5cd'};
 const dials={Canva:['Layers','lower','raise','raise'],'Google Slides':['Slides','slideback','slideforward','present'],'Google Docs':['Pages','pgup','pgdn','pgdn'],'Google Sheets':['Sheets','prevsheet','nextsheet','table'],YouTube:['Seek','rewind','skip','play'],Practice:['Volume','softer','louder','louder'],Excel:['Sheets','prevsheet','nextsheet','table'],Word:['Pages','pgup','pgdn','pgdn'],PowerPoint:['Slides','slideback','slideforward','present'],Resolve:['Frames','frameleft','frameright','split'],Desktop:['Volume','softer','louder','louder']};
+const modes={
+ Read:['common.pageup common.pagedown common.find common.home common.end common.copy',['Zoom','common.minus','common.plus','find']],
+ Edit:['common.undo common.redo common.copy common.select common.find common.escape',['Cursor','common.left','common.right','right']],
+ Present:['common.left common.right common.escape common.home common.end common.pagedown',['Slides','common.pageup','common.pagedown','present']],
+ Navigate:['common.home common.up common.end common.left common.down common.right',['Pages','common.pageup','common.pagedown','pgdn']],
+ Media:['previous play next mute softer louder',['Volume','softer','louder','louder']]
+};
+const generalLabels={up:'Up',down:'Down',left:'Left',right:'Right',home:'Home',end:'End',pageup:'Page up',pagedown:'Page down',select:'Select all',copy:'Copy',undo:'Undo',redo:'Redo',find:'Find',escape:'Esc',minus:'Zoom out',plus:'Zoom in'};
+for(const [id,label] of Object.entries(generalLabels))labels['common.'+id]=label;
+Object.assign(labels,{fit:'Fit to screen',zoomselection:'Fit selection',autolayout:'Auto layout',inline:'Inline code',searchhub:'Search GitHub',files:'Find file',permalink:'Pin URL',toggle:'Play / pause',playing:'Now playing',playlists:'Playlists',searchmusic:'Search',shuffle:'Shuffle',jumpback:'Jump back',jumpahead:'Jump ahead',normal:'Normal speed',palette:'Commands',sidebar:'Sidebar',searchall:'Search project',previssue:'Prev problem',nextissue:'Next problem',actual:'Actual size',newcopy:'Layer via copy',smaller:'Smaller brush',bigger:'Larger brush',startdoc:'First page',enddoc:'Last page'});
+Object.assign(glyphs,{fit:'⛶',zoomselection:'⊡',autolayout:'⇆',inline:'<>',searchhub:'⌕',files:'T',permalink:'↗',toggle:'▶Ⅱ',playing:'♫',playlists:'≡',searchmusic:'⌕',shuffle:'⇄',jumpback:'↶',jumpahead:'↷',normal:'1×',palette:'>_',sidebar:'◧',searchall:'⌕',previssue:'↑',nextissue:'↓',actual:'1:1',newcopy:'⧉',smaller:'−',bigger:'+',startdoc:'⇤',enddoc:'⇥'});
+for(const [id,g] of Object.entries({up:'↑',down:'↓',left:'←',right:'→',home:'⇤',end:'⇥',pageup:'⇡',pagedown:'⇣',select:'A',copy:'⧉',undo:'↶',redo:'↷',find:'⌕',escape:'Esc',minus:'−',plus:'+'}))glyphs['common.'+id]=g;
+const profiles={
+ Figma:['duplicate group ungroup fit zoomselection autolayout undo redo','#a7ecce',['Zoom','fit','zoomselection','fit']],
+ Notion:['bold italic underline inline undo find','#efe5ce',['Pages','pgup','pgdn','pgdn']],
+ GitHub:['searchhub files permalink back forward find','#b3ceff',['Pages','pgup','pgdn','pgdn']],
+ Spotify:['toggle searchmusic shuffle playlists playing mute','#84f3b4',dials.Desktop],
+ 'Spotify Web':['toggle previous next playlists playing mute','#84f3b4',dials.Desktop],
+ VLC:['toggle jumpback jumpahead fullscreen normal vmute','#ffc78c',['Seek','jumpback','jumpahead','play']],
+ 'VS Code':['files palette sidebar searchall save undo','#82cbff',['Problems','previssue','nextissue','find']],
+ Photoshop:['undo redo save newcopy fit actual','#9fc7ff',['Brush size','smaller','bigger','bigger']],
+ Acrobat:['pgup pgdn find fit startdoc enddoc','#ffad9a',['Zoom','zoomout','zoomin','find']]
+};
+for(const [name,[buttons,color,knob]] of Object.entries(profiles)){fav[name]=buttons;accents[name]=color;dials[name]=knob}
+let mode='Auto',nickname='';
 let state=null,layout,available,dial,editing=false,host='',ws,token='',closed=false,last=0,retry=0,toastTimer,macro=null;
 window.addEventListener('hashchange',()=>{if(location.hash.length>1)location.reload()});let invite=location.hash.slice(1);history.replaceState(null,'','/');
 try{if(invite)sessionStorage.removeItem('cp');else token=sessionStorage.getItem('cp')||''}catch{}
 function toast(t){clearTimeout(toastTimer);$('toast').textContent=t;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,1750)}
-function key(){return 'pad3:'+host+':'+state.app}
+function baseKey(){return 'pad3:'+host+':'+state.app+(state.scope?':'+state.scope:'')}
+function key(){return baseKey()+(mode==='Auto'?'':':'+mode)}
+function remember(suffix,value){try{localStorage.setItem(baseKey()+suffix,value)}catch{toast('Changes last until you switch apps')}}
+function restoreMode(){
+ mode='Auto';nickname='';
+ if(state.limited||state.app==='Practice')return;
+ try{
+  const chosen=localStorage.getItem(baseKey()+':mode');
+  if(Object.hasOwn(modes,chosen))mode=chosen;
+  nickname=(localStorage.getItem(baseKey()+':name')||'').slice(0,24);
+ }catch{}
+}
+$('mode').onchange=()=>{
+ if(!state||editing||state.limited)return;
+ mode=Object.hasOwn(modes,$('mode').value)?$('mode').value:'Auto';
+ cancelScroll();gesture=pointer=macro=null;precision(false);cancelSlide();
+ remember(':mode',mode);load();render()
+};
 function load(reset=false){
  let stored=null;
  try{if(!reset)stored=JSON.parse(localStorage.getItem(key()))}catch{}
- const list=fav[state.app].split(' ');available=Array.from(new Set([...list,...state.keys]));
- layout=stored||{order:[...available],shown:list,custom:{}};
+ const fallback=state.app==='Desktop'&&!state.limited?modes.Read[0]:fav[state.app];
+ const list=(modes[mode]?.[0]||fallback).split(' ');
+ available=Array.from(new Set([...list,...state.keys,...state.common,'play','previous','next','mute','louder','softer']));
+ layout={order:[...available],shown:list,custom:{}};
+ if(Array.isArray(stored?.order)&&Array.isArray(stored.shown)){
+  const valid=id=>available.includes(id);
+  for(const [id,m] of Object.entries(stored.custom||{})){
+   if(/^m\d+$/.test(id)&&m&&typeof m.label==='string'&&valid(m.a)&&valid(m.b))layout.custom[id]=m;
+  }
+  const order=stored.order.filter(id=>valid(id)||Object.hasOwn(layout.custom,id));
+  const shown=stored.shown.filter(id=>order.includes(id));
+  if(shown.length){layout.order=Array.from(new Set([...order,...available]));layout.shown=shown}
+ }
  if(state.app==='Notepad')labels.newtab='New file';else labels.newtab='New tab';
 }
 function save(){try{localStorage.setItem(key(),JSON.stringify(layout))}catch{toast('Layout saved for this session only')}}
@@ -150,12 +221,13 @@ function setAxis(a){
  axis=a;queued=null;dragging=false;paintSelection(sel)
 }
 function paintSelection(s){
+ if(mode!=='Auto')s=null;
  if(!s||!sel||s.token!==sel.token){cancelSlide();axis=s?.vertical?'y':'x'}
  sel=s;
  $('live').hidden=!s;$('wheel').hidden=!!s||!$('move').hidden;
  let practice=state?.app==='Practice';
  $('keys').hidden=practice;$('edit').hidden=practice||editing;
- if(!s){if(state?.app==='PowerPoint')$('hint').textContent='Select 2–24 unrotated shapes or highlight uniformly styled text on a slide.';return}
+ if(!s){if(mode==='Auto'&&state?.app==='PowerPoint')$('hint').textContent='Select 2–24 unrotated shapes or highlight uniformly styled text on a slide.';return}
  const type=s.mode==='text',v=axis==='y',value=type?s.size:s[axis],max=type?144:s['m'+axis],min=type?6:0;
  $('hint').textContent=practice?'Choose Three shapes or Text on the laptop.':type?'Changes apply to the highlighted text.':'Spacing keeps the first object in place.';
  $('kind').textContent=type?'Type size':s.count+' shapes · gap';
@@ -207,6 +279,10 @@ for(const [id,title,geom] of [
 }
 
 const webHints={
+ Figma:'Select a layer on the canvas. Leave text editing before using layout shortcuts.',
+ GitHub:'Use on a repository code page. File finder and pinned URLs depend on the current view.',
+ Notion:'Select some text inside the page to format it.',
+ 'Spotify Web':'Click inside the player first. Previous and Next use Windows media controls.',
  Canva:'Select an element in Canva. Click outside any text box before using shape shortcuts.',
  'Canva home':'Open a design in the Canva editor for layout controls.',
  'Google Slides':'Select an object on the slide to move it.',
@@ -218,6 +294,38 @@ Object.assign(labels,{textbox:'Add text',rectangle:'Rectangle',circle:'Circle',l
 for(const [k,v] of Object.entries({north:'Up',east:'Right',south:'Down',west:'Left'})){labels[k]='Nudge '+v;labels['fast'+k]='Large step '+v}
 Object.assign(paths,{textbox:'M4 7V4h16v3M12 4v16M9 20h6',rectangle:'M3 5h18v14H3Z',circle:'M21 12a9 9 0 1 0-18 0 9 9 0 0 0 18 0',line:'M4 20 20 4',raise:'M3 10l9-6 9 6-9 6Z M3 15l9 6 9-6',lower:'M3 9l9-6 9 6M3 14l9-6 9 6-9 6Z',row:'M3 4h18v16H3Z M3 9h18v6H3Z',column:'M3 4h18v16H3Z M9 4h6v16H9Z',bullets:'M4 6h1M4 12h1M4 18h1M9 6h11M9 12h11M9 18h11',video:paths.play,vmute:paths.mute,theater:'M2 5h20v14H2Z',fullscreen:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6'});
 Object.assign(glyphs,{captions:'CC',rewind:'−10',skip:'+10',numbers:'1.',north:'↑',south:'↓',east:'→',west:'←',fastnorth:'⇑',fastsouth:'⇓',fasteast:'⇒',fastwest:'⇐'});
+let scrolling=null,repeatTimer=null;
+function cancelScroll(){clearTimeout(repeatTimer);scrolling=null}
+function canScroll(){return state&&!editing&&!document.hidden&&!state.limited&&state.app!=='Practice'&&!macro&&Date.now()-last<1800}
+function scrollStep(id){
+ if(!canScroll()||!ws||ws.bufferedAmount>256)return false;
+ return send('do:'+state.context+':scroll.'+id)
+}
+for(const [el,direction] of [[$('scrollUp'),'up'],[$('scrollDown'),'down'],[$('scrollStrip'),'']]){
+ el.oncontextmenu=e=>e.preventDefault();
+ el.onpointerdown=e=>{
+  if(!canScroll()||scrolling||e.isPrimary===false||e.button>0)return;
+  el.setPointerCapture(e.pointerId);
+  const s=scrolling={ctx:state.context,id:e.pointerId,y:e.clientY,time:0,start:Date.now()};
+  if(!direction)return;
+  function tick(){
+   if(scrolling!==s)return;
+   if(s.ctx!==state?.context||Date.now()-s.start>10000||!scrollStep(direction)){cancelScroll();return}
+   repeatTimer=setTimeout(tick,s.time?110:370);s.time=1
+  }
+  tick()
+ };
+ el.onpointermove=e=>{
+  const s=scrolling;
+  if(direction||!s||s.id!==e.pointerId||s.ctx!==state?.context||Date.now()-s.time<65)return;
+  const dy=e.clientY-s.y;if(Math.abs(dy)<12)return;
+  s.time=Date.now();s.y=e.clientY;
+  if(!scrollStep(dy<0?'down':'up'))cancelScroll()
+ };
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(e.pointerId===scrolling?.id)cancelScroll()};
+ if(direction)el.onclick=e=>{if(!e?.detail)scrollStep(direction)}
+}
+window.addEventListener('blur',cancelScroll);
 let gesture=null,large=false;
 function precision(on){
  large=on;
@@ -228,7 +336,7 @@ function precision(on){
 }
 $('fine').onclick=()=>precision(false);$('fast').onclick=()=>precision(true);
 function nudge(direction){
- if(!state||!['Canva','Google Slides'].includes(state.app)||editing||document.hidden)return;
+ if(!state||!['Canva','Google Slides','Figma'].includes(state.app)||mode!=='Auto'||editing||document.hidden)return;
  const btn=$(direction);btn.classList.toggle('flash',true);
  setTimeout(()=>btn.classList.toggle('flash',false),100);
  act((large?'fast':'')+direction)
@@ -257,12 +365,17 @@ touch.onpointercancel=touch.onlostpointercapture=()=>gesture=null;
 $('prevTab').onclick=()=>act('prevtab');$('nextTab').onclick=()=>act('nexttab');
 function render(){
  const a=state.app;
- $('app').textContent=a;$('hint').textContent=a==='Desktop'?'Media controls · Focus a supported app to switch.':'Controls follow the active window on your PC.';
- $('tabs').hidden=!webHints[a]||a==='Canva home';
- $('move').hidden=a!=='Canva'&&a!=='Google Slides';
- if(webHints[a])$('hint').textContent=webHints[a];
- document.documentElement.style.setProperty('--accent',accents[a]);
- dial=dials[a]||['Zoom','zoomout','zoomin','find'];$('tune').textContent=dial[0];icon($('dialIcon'),dial[3]);
+ $('app').textContent=nickname||(a==='Desktop'?'Windows app':a);
+ $('mode').value=mode;$('toolbox').hidden=a==='Practice'||!!state.limited||editing;
+ $('tabs').hidden=!state.browser||!state.keys.includes('prevtab')||a==='Canva home'||a==='Browser'&&mode==='Auto';
+ $('move').hidden=mode!=='Auto'||!['Canva','Google Slides','Figma'].includes(a);
+ let hint=webHints[a]||'Controls follow the active window on your PC.';
+ if(a==='Browser'||a==='Desktop')hint=state.scope?'Pick a layout below. Customize to name it. This choice follows this '+(state.browser?'site.':'app.'):'Shared browser layout. Keep the address bar visible for per-site controls.';
+ if(mode!=='Auto')hint='Using '+mode+' controls. Switch back to Auto for app shortcuts.';
+ if(state.limited)hint='Only media controls are available in this window.';
+ $('hint').textContent=hint;
+ document.documentElement.style.setProperty('--accent',accents[a]||accents.Desktop);
+ dial=modes[mode]?.[1]||(a==='Desktop'&&!state.limited?modes.Read[1]:dials[a])||['Zoom','zoomout','zoomin','find'];$('tune').textContent=dial[0];icon($('dialIcon'),dial[3]);
  $('minus').ariaLabel=labels[dial[1]];$('plus').ariaLabel=labels[dial[2]];
  $('keys').replaceChildren();
  layout.order.filter(id=>layout.shown.includes(id)).forEach((id,i)=>{
@@ -272,7 +385,7 @@ function render(){
  for(const item of state.extra)button(item.label,()=>act(item.id),$('more'));paintSelection(state.selection);
 }
 function edit(on){
- if(on)$('tabs').hidden=true;
+ if(on){cancelScroll();$('tabs').hidden=true;$('toolbox').hidden=true;$('nickname').value=nickname;$('nickname').hidden=!!state.limited;}
  editing=on;$('editor').hidden=!on;$('controls').hidden=on;$('edit').hidden=on;
  if(!on){render();return}
  for(const s of [$('first'),$('second')]){s.replaceChildren();for(const id of available)s.add(new Option(labels[id],id))}
@@ -293,7 +406,7 @@ function order(){
   $('order').append(row)
  })
 }
-$('edit').onclick=()=>edit(true);$('done').onclick=()=>{edit(false);window.scrollTo(0,0)};
+$('edit').onclick=()=>edit(true);$('done').onclick=()=>{nickname=$('nickname').value.trim().slice(0,24);remember(':name',nickname);edit(false);window.scrollTo(0,0)};
 $('reset').onclick=()=>{if(confirm('Restore default buttons and remove custom actions for this profile?')){load(true);save();edit(true);window.scrollTo(0,0)}};
 $('add').onclick=()=>{
  const label=$('macroName').value.trim();if(!label){toast('Give your button a name');return}
@@ -312,7 +425,7 @@ for(const id of ['previous','play','next','mute']){const el=button('',()=>act(id
 $('media').append($('leave'));
 
 function gate(title,help,code=''){
- gesture=null;cancelSlide();main.hidden=true;$('gate').hidden=false;$('message').textContent=title;$('help').textContent=help;$('code').textContent=code;
+ gesture=null;cancelScroll();cancelSlide();main.hidden=true;$('gate').hidden=false;$('message').textContent=title;$('help').textContent=help;$('code').textContent=code;
  $('chip').className='';$('chip').textContent=code?'Confirm on PC':'Offline';state=null;pointer=null;macro=null;
 }
 function end(title,detail){
@@ -337,7 +450,7 @@ function connect(){
   if(m.status==='state'){
    const changed=!state||state.context!==m.context,extra=changed||JSON.stringify(state.extra)!==JSON.stringify(m.extra);
    state=m;
-   if(changed){gesture=null;precision(false);pointer=null;macro=null;load();edit(false);window.scrollTo(0,0)}
+   if(changed){gesture=null;precision(false);pointer=null;macro=null;cancelScroll();restoreMode();load();edit(false);window.scrollTo(0,0)}
    else if(extra&&!editing)render();else if(!editing)paintSelection(m.selection);
    $('chip').textContent=host;$('chip').className='on';$('gate').hidden=true;main.hidden=false;return
   }
@@ -350,6 +463,7 @@ function connect(){
     if(!waiting&&!queued){$('revert').disabled=!sel.undo;send('state')}
     return
    }
+   if(!m.ok&&m.id.startsWith('scroll.')){cancelScroll();toast('Place the PC cursor over the active window.');return}
    if(!m.ok){macro=null;toast(webHints[state?.app]?'Click inside the editor or player, then try again.':'Input blocked. Check focus and release modifier keys.');send('state')}
    else if(macro&&macro.a===m.id&&!macro.pending){
     let pair=macro;pair.pending=true;
@@ -368,7 +482,7 @@ setInterval(()=>{
  if(Date.now()-last>4500){if(ws.readyState<2)ws.close();return}
  if(ws.readyState===1)send('state')
 },320);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!closed&&ws){if(ws.readyState===3)connect();else if(Date.now()-last>4000)ws.close();else send('state')}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelScroll();if(!document.hidden&&!closed&&ws){if(ws.readyState===3)connect();else if(Date.now()-last>4000)ws.close();else send('state')}});
 connect();
 </script></body></html>
 

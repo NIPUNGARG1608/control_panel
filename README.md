@@ -2,10 +2,10 @@
 
 Turn your phone into a control pad for the app or browser tab in front of you. In a Canva design, swipe to move a selected element. Switch to a YouTube video and the phone becomes a playback controller.
 
-**Windows beta · 0.2**  
+**Windows beta · 0.3**  
 [Try the interactive preview](https://control-panel.gargnipun1606.workers.dev/) · [Download ControlPad.exe](https://github.com/NIPUNGARG1608/control_panel/raw/refs/heads/main/downloads/ControlPad.exe) · [Setup and troubleshooting](README.txt)
 
-Upgrading from 0.1? Close the previous app and phone tab, open the new executable, then scan a fresh QR code. No browser extension is required.
+Upgrading from an earlier release? Close the previous app and phone tab, open the new executable, then scan a fresh QR code. No browser extension is required.
 
 ## First connection
 
@@ -26,7 +26,18 @@ No phone app or cloud account is needed for pairing. Use **Disconnect** or close
 | Practice | Sample shapes and text with live changes and restore |
 | Desktop PowerPoint · experimental | Select 2–24 unrotated shapes on the slide for equal gaps and alignment. Highlight uniformly styled text for size, bold and italic. |
 | Excel, Word, PowerPoint, Illustrator, Resolve, Notepad and browsers | Foreground app shortcuts, a dial and saved button layouts |
-| Other windows | Media controls |
+| Figma desktop and design pages | Nudge, group, duplicate, zoom to selection and auto layout |
+| Notion desktop and supported notion.so pages | Format text, inline code and find |
+| GitHub code pages | Repository search, file finder and permalink shortcut |
+| Spotify desktop and web | Playback and library views |
+| VS Code, Acrobat, Photoshop and VLC | Editor navigation, PDF pages, brush size or playback |
+| Other apps and sites | Choose Read, Edit, Present, Navigate or Media and customize each layout |
+
+## Scroll and customize
+
+Keep the PC pointer over the foreground window you want to scroll. Tap an arrow, hold for repeated wheel steps (up to ten seconds), or swipe on the **Scroll** strip. Release modifier keys first. Some apps interpret wheel events as zoom or use their own scroll rules. For page-sized jumps choose **Read**.
+
+Use the phone's **Auto · App controls** menu to change layouts. **Customize** lets you give the current app or site a label, rearrange buttons and combine two allowed actions. Return to Auto to restore the built-in tools. Layouts are kept by the phone browser for this laptop address and port. With address detection available, otherwise unrecognized sites get separate layouts per origin. Unknown desktop programs use their process name as a local grouping key. Some terminal and security windows are limited to media controls. Practice uses its own controls.
 
 **New PowerPoint sample** opens an unsaved slide in desktop PowerPoint. Use that or a disposable copy for testing. Keep the intended app in front. Regular shortcut buttons send input to Windows and cannot verify the result. The selection controls read back the updated properties.
 
@@ -34,7 +45,7 @@ No phone app or cloud account is needed for pairing. Use **Disconnect** or close
 
 Leave **Detect web apps from address bar** enabled. In a normal Chrome or Edge window, open a Canva design in edit mode and click the canvas. Select an element before using the move pad. Leave text editing before using shape commands. The dashboard and view-only links keep browser controls. For YouTube, click the video player before using its shortcuts.
 
-ControlPad reads the active address locally through Windows accessibility while connected. It sends the profile name and allowed controls to the phone. Addresses stay on the PC. You can turn off detection in the Windows window. If the browser hides the address bar or does not expose it to Windows, the app falls back to browser controls. Shortcuts depend on focus and the website. ControlPad cannot inspect the selected Canva object or verify the effect of web shortcuts.
+ControlPad reads the active address locally through Windows accessibility while connected. It sends the profile name and allowed controls to the paired phone. For custom layouts it also sends an opaque identifier derived locally from the site origin or process name. The random key is stored in `%LOCALAPPDATA%\ControlPad\layouts.key`. If it cannot be saved, the identifier lasts for this app session. Addresses stay on the PC. You can turn off detection in the Windows window. If the browser hides the address bar or does not expose it to Windows, the app falls back to browser controls. Shortcuts depend on focus and the website. ControlPad cannot inspect the selected Canva object or verify the effect of web shortcuts.
 
 ## Limits and safety
 
@@ -57,7 +68,7 @@ The first command generates `ControlPad.exe` in the repository root. The test al
 
 SHA-256 of the standalone Windows beta in `downloads/`
 
-`b1419af0bca3e57ca5a8918597755a638b192cd3307c2ef9a908b500a1bc8189`
+`779961b400dfb1b4243f9d9e54634237f70f82f881044f2f45dead3e7a030571`
 
 ## Public website
 

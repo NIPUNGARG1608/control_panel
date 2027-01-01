@@ -37,7 +37,7 @@ async function test(){
  const site=async(url,profile)=>{
    await host('address:'+url);await until(()=>js('state.app')===profile);
    assert(!js('JSON.stringify(state)').includes('PrivateDemo'));
-   assert(js('available.every(id=>labels[id]&&state.keys.includes(id))'));
+   assert(js('available.every(id=>labels[id]&&(state.keys.includes(id)||state.common.includes(id)||["previous","play","next","mute","louder","softer"].includes(id)))'));
    assert(js('dial.slice(1,3).every(id=>available.includes(id))'));
  };
  await host('app:Browser');await until(()=>js('state.app==="Browser"'));
@@ -77,6 +77,55 @@ async function test(){
  await host('web:off');await until(()=>js('state.app==="Browser"'));
  await host('web:on');await until(()=>js('state.app==="YouTube"'));
  console.log('Canva, Google editors, YouTube, privacy, focus and stale tab checks passed');
+ for(const [url,profile,id] of [
+   ['www.figma.com/design/PrivateDemo/Art','Figma','autolayout'],
+   ['github.com/example/PrivateDemo','GitHub','files'],
+   ['www.notion.so/work/PrivateDemo-0123456789abcdef0123456789abcdef','Notion','inline'],
+   ['open.spotify.com/album/PrivateDemo','Spotify Web','playlists'],
+   ['youtube.com/shorts/PrivateDemo','YouTube','video']
+ ]){
+   await site(url,profile);js("act('"+id+"')");await until(async()=>(await host('history')).endsWith(','+id));
+ }
+ await site('www.figma.com.evil.example/design/PrivateDemo/x','Browser');
+ const change=async url=>{
+   const before=js('state.context');await host('address:'+url);await until(()=>js('state.context')!==before);
+ };
+ const choose=m=>{els.mode.value=m;els.mode.onchange();assert.equal(js('mode'),m);assert(js('layout.shown.every(id=>available.includes(id)&&labels[id])'))};
+ await change('https://one.example/PrivateDemo?private=doNotLeak');
+ assert(!/one.example|PrivateDemo|doNotLeak/.test(js('JSON.stringify(state)')));
+ const scope=js('state.scope');assert.match(scope,/^[0-9A-F]{24}$/);
+ for(const mode of ['Media','Edit','Read','Navigate','Auto','Present'])choose(mode);
+ els.edit.click();els.nickname.value='Talks';els.done.click();
+ els.plus.click();await until(async()=>(await host('history')).endsWith(',common.pagedown'));
+ const event={pointerId:1,clientY:50,button:0};
+ for(const s of [els.scrollUp,els.scrollDown,els.scrollStrip])s.setPointerCapture=()=>{};
+ els.scrollUp.onpointerdown(event);els.scrollUp.onpointerup(event);
+ await until(async()=>(await host('history')).endsWith(',scroll.up'));
+ els.scrollStrip.onpointerdown(event);els.scrollStrip.onpointermove({...event,clientY:25});els.scrollStrip.onpointerup(event);
+ await until(async()=>(await host('history')).endsWith(',scroll.down'));
+ const stale=js('state.context');els.scrollUp.onpointerdown(event);
+ await until(async()=>(await host('history')).endsWith(',scroll.up,scroll.up'));
+ await change('two.example/other');assert(js('scrolling===null'));
+ assert.notEqual(js('state.scope'),scope);assert.equal(js('mode'),'Auto');assert.notEqual(els.app.textContent,'Talks');
+ const before=await host('history');
+ js("send('do:"+stale+":scroll.down')");js("send('do:'+state.context+':scroll.bad')");
+ await host('focus:toolbar');js("act('common.copy')");await wait(490);assert.equal(await host('history'),before);
+ await host('focus:page');await change('one.example/different');
+ assert.equal(js('state.scope'),scope);assert.equal(js('mode'),'Present');assert.equal(els.app.textContent,'Talks');
+ console.log('Site scopes, mode persistence, button hold, swipe, stale scroll and keyboard guards passed');
+ for(const [app,id] of [['VS Code','palette'],['Photoshop','newcopy'],['VLC','jumpback'],['Acrobat','startdoc'],['Spotify','shuffle'],['Figma','fit'],['Notion','inline']]){
+   await host('app:'+app);await until(()=>js('state.app')===app);
+   assert(js('layout.shown.every(id=>labels[id]&&available.includes(id))&&dial.slice(1,3).every(id=>available.includes(id))'));
+   js("act('"+id+"')");await until(async()=>(await host('history')).endsWith(','+id));
+ }
+ await host('app:Desktop');await until(()=>js('state.app==="Desktop"'));
+ choose('Edit');const appId=js('state.scope');
+ await host('exe:other');await until(()=>js('state.scope')!==appId);assert.equal(js('mode'),'Auto');
+ await host('exe:sample');await until(()=>js('state.scope')===appId);assert.equal(js('mode'),'Edit');
+ const untouched=await host('history');await host('focus:password');js("act('common.copy')");await wait(170);
+ await host('exe:cmd');await until(()=>js('state.limited'));assert(els.toolbox.hidden);
+ js("act('common.undo');act('scroll.up')");await wait(200);assert.equal(await host('history'),untouched);
+ await host('focus:page');console.log('Desktop profiles, app-specific layouts and limited windows passed');
  await host('app:Practice');await until(()=>js("sel?.mode==='shapes'"));
  assert.equal(els.live.hidden,false);assert.equal(els.wheel.hidden,true);
  const old=js('sel.token');els.align.children[3].click();await until(()=>js('sel.undo&&!waiting'));
@@ -95,5 +144,5 @@ async function test(){
  els.leave.click();await until(async()=>await host('status')==='Ready');
  assert.equal(await probe(invite),'denied');console.log('Reconnect, disconnect and retired invite rejection passed');
 }
-const timer=setTimeout(()=>{child.kill();process.exit(2)},39000);
+const timer=setTimeout(()=>{child.kill();process.exit(2)},65000);
 test().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{clearTimeout(timer);child.stdin.end('quit\n');setTimeout(()=>process.exit(),250)});

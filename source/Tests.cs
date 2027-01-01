@@ -5,7 +5,7 @@ using System.Drawing;
 using System.Collections.Generic;
 class Tests {
     internal static volatile string App="Excel";
-    internal static volatile string Address="",Focus="page";
+    internal static volatile string Exe="sample",Address="",Focus="page";
     static List<string> history=new List<string>();
     internal static void Record(string id){lock(history)history.Add(id);}
     [STAThread] static void Main(){
@@ -26,6 +26,7 @@ class Tests {
                 link.Tick();
                 if(line.StartsWith("approve:"))link.Approve(line.Substring(8));
                 if(line.StartsWith("app:"))App=line.Substring(4);
+                if(line.StartsWith("exe:"))Exe=line.Substring(4);
                 if(line.StartsWith("address:"))Address=line.Substring(8);
                 if(line.StartsWith("focus:"))Focus=line.Substring(6);
                 if(line.StartsWith("web:"))WebApps.Enabled=line=="web:on";

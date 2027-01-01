@@ -21,6 +21,11 @@ static class Desk {
             case "excel":return "Excel";case "powerpnt":return "PowerPoint";case "winword":return "Word";
             case "illustrator":return "Illustrator";case "resolve":return "Resolve";
             case "chrome":case "msedge":case "brave":case "firefox":return "Browser";
+            case "code":case "code - insiders":return "VS Code";
+            case "vlc":return "VLC";case "spotify":return "Spotify";
+            case "acrobat":case "acrord32":return "Acrobat";
+            case "photoshop":return "Photoshop";case "figma":return "Figma";case "notion":return "Notion";
+            case "vivaldi":case "opera":case "arc":case "chromium":return "Browser";
             case "notepad":return "Notepad";default:return "Desktop";
         }
     }
@@ -71,6 +76,46 @@ static class Desk {
         foreach(var app in new[]{"Canva","Google Slides","Google Docs","Google Sheets","YouTube"}){
             Add(app,"prevtab",Ctrl,Shift,9);Add(app,"nexttab",Ctrl,9);
         }
+        // All layouts share a fixed vocabulary. A phone can never supply virtual key codes.
+        Add("Common","common.up",38);Add("Common","common.down",40);
+        Add("Common","common.left",37);Add("Common","common.right",39);
+        Add("Common","common.home",36);Add("Common","common.end",35);
+        Add("Common","common.pageup",33);Add("Common","common.pagedown",34);
+        Add("Common","common.copy",Ctrl,'C');Add("Common","common.select",Ctrl,'A');
+        Add("Common","common.undo",Ctrl,'Z');Add("Common","common.redo",Ctrl,'Y');
+        Add("Common","common.find",Ctrl,'F');Add("Common","common.escape",27);
+        Add("Common","common.plus",Ctrl,187);Add("Common","common.minus",Ctrl,189);
+        foreach(var app in new[]{"Figma","Notion","VS Code","Photoshop"}){
+            Add(app,"undo",Ctrl,'Z');Add(app,"redo",Ctrl,Shift,'Z');
+        }
+        foreach(var app in new[]{"Figma","Notion","GitHub","Spotify Web"}){
+            Add(app,"prevtab",Ctrl,Shift,9);Add(app,"nexttab",Ctrl,9);
+        }
+        foreach(string dir in new[]{"west","north","east","south"}){
+            Add("Figma",dir,Map["Canva"][dir]);Add("Figma","fast"+dir,Map["Canva"]["fast"+dir]);
+        }
+        Add("Figma","group",Ctrl,'G');Add("Figma","ungroup",Ctrl,Shift,'G');Add("Figma","duplicate",Ctrl,'D');
+        Add("Figma","fit",Shift,'1');Add("Figma","zoomselection",Shift,'2');Add("Figma","autolayout",Shift,'A');
+        foreach(var id in new[]{"bold","italic","underline","find","pgup","pgdn"})Add("Notion",id,Map["Google Docs"][id]);
+        Add("Notion","inline",Ctrl,'E');
+        Add("GitHub","searchhub",'S');Add("GitHub","files",'T');Add("GitHub","permalink",'Y');
+        foreach(var id in new[]{"find","pgup","pgdn","back","forward"})Add("GitHub",id,Map["Browser"][id]);
+        foreach(var app in new[]{"Spotify","Spotify Web"}){
+            Add(app,"toggle",32);Add(app,"playing",Alt,Shift,'J');Add(app,"playlists",Alt,Shift,'1');
+        }
+        Add("Spotify","searchmusic",Ctrl,'L');Add("Spotify","shuffle",Ctrl,'S');
+        Add("VLC","toggle",32);Add("VLC","jumpback",Shift,37);Add("VLC","jumpahead",Shift,39);
+        Add("VLC","fullscreen",'F');Add("VLC","vmute",'M');Add("VLC","normal",187);
+        Add("VS Code","palette",Ctrl,Shift,'P');Add("VS Code","files",Ctrl,'P');Add("VS Code","sidebar",Ctrl,'B');
+        Add("VS Code","searchall",Ctrl,Shift,'F');Add("VS Code","save",Ctrl,'S');Add("VS Code","find",Ctrl,'F');
+        Add("VS Code","previssue",Shift,119);Add("VS Code","nextissue",119);
+        foreach(var app in new[]{"Photoshop","Acrobat"}){
+            Add(app,"zoomin",Ctrl,187);Add(app,"zoomout",Ctrl,189);Add(app,"actual",Ctrl,'1');Add(app,"fit",Ctrl,'0');
+        }
+        Add("Photoshop","newcopy",Ctrl,'J');Add("Photoshop","save",Ctrl,'S');
+        Add("Photoshop","smaller",219);Add("Photoshop","bigger",221);
+        Add("Acrobat","pgup",33);Add("Acrobat","pgdn",34);Add("Acrobat","find",Ctrl,'F');
+        Add("Acrobat","startdoc",Ctrl,36);Add("Acrobat","enddoc",Ctrl,35);
         Add("Excel","filter",Ctrl,Shift,'L');Add("Excel","sum",Alt,187);Add("Excel","format",Ctrl,'1');Add("Excel","table",Ctrl,'T');Add("Excel","newsheet",Shift,122);
         Add("Excel","prevsheet",Ctrl,33);Add("Excel","nextsheet",Ctrl,34);
         Add("Word","center",Ctrl,'E');Add("Word","left",Ctrl,'L');Add("Word","right",Ctrl,'R');Add("Word","pagebreak",Ctrl,13);
@@ -105,7 +150,7 @@ static class Desk {
         return results;
     }
     static void Discover(IntPtr hwnd, string app){
-        if(hwnd==IntPtr.Zero||app=="Browser"||app=="Desktop"||!Discovery)return;
+        if(hwnd==IntPtr.Zero||app=="Browser"||!Discovery)return;
         lock(guard){
             if(scanWindow==hwnd&&DateTime.UtcNow<scanTime.AddSeconds(4))return;
             if(Interlocked.Exchange(ref busy,1)!=0)return;
@@ -135,24 +180,53 @@ static class Desk {
 #endif
         return null;
     }
+    // Unknown applications and sites get separate layouts without sending their names to the phone.
+    static byte[] LayoutSecret(){
+#if !TEST
+        try{
+            var folder=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ControlPad");
+            var file=System.IO.Path.Combine(folder,"layouts.key");
+            System.IO.Directory.CreateDirectory(folder);
+            if(!System.IO.File.Exists(file)){
+                var bytes=System.Text.Encoding.ASCII.GetBytes(Link.Secret());
+                using(var stream=new System.IO.FileStream(file,System.IO.FileMode.CreateNew,System.IO.FileAccess.Write))stream.Write(bytes,0,bytes.Length);
+            }
+            var saved=System.IO.File.ReadAllBytes(file);
+            if(saved.Length==32)return saved;
+        }catch{}
+#endif
+        return System.Text.Encoding.ASCII.GetBytes(Link.Secret());
+    }
+    static readonly byte[] salt=LayoutSecret();
+    static string Scope(string raw){
+        if(String.IsNullOrEmpty(raw))return "";
+        using(var h=new System.Security.Cryptography.HMACSHA256(salt))
+            return BitConverter.ToString(h.ComputeHash(System.Text.Encoding.UTF8.GetBytes(raw)),0,12).Replace("-","");
+    }
+    static bool restricted;
+    static string layoutId="";
     static WebApps web=WebApps.None;
     static IntPtr previous;static string profile,context;
     internal static string Snapshot(JavaScriptSerializer json){
         IntPtr w=GetForegroundWindow();int pid;GetWindowThreadProcessId(w,out pid);
-        string app="Desktop";
-        try{using(var proc=Process.GetProcessById(pid))app=Profile(proc.ProcessName);}catch{}
+        string app="Desktop",exe="";
+        try{using(var proc=Process.GetProcessById(pid))exe=proc.ProcessName.ToLowerInvariant();}catch{}
+        app=Profile(exe);
         if(Practice.Matches(w))app="Practice";
         #if TEST
-        if(Tests.App!="")app=Tests.App;
+        if(Tests.App!=""){app=Tests.App;exe=Tests.Exe;}
 #endif
         var tab=app=="Browser"?WebApps.Current(w):WebApps.None;
         if(tab.App!="")app=tab.App;
-        if(w!=previous||app!=profile||context==null||!web.Same(tab)){web=tab;previous=w;profile=app;live=new Live();context=Link.Secret().Substring(0,12);}
-        Current=app;if(tab.App==""&&app!="Practice"&&app!="PowerPoint")Discover(w,app);
+        restricted=app=="Desktop"&&(exe==""||new[]{"cmd","powershell","powershell_ise","pwsh","windowsterminal","openconsole","conhost","mintty","wsl","bash","controlpad","consent","credentialuibroker","logonui","lockapp"}.Contains(exe));
+        string scope=app=="Desktop"?Scope("app/"+exe):Scope(tab.Site);
+        if(layoutId!=scope||w!=previous||app!=profile||context==null||!web.Same(tab)){layoutId=scope;web=tab;previous=w;profile=app;live=new Live();context=Link.Secret().Substring(0,12);}
+        Current=app;if(!restricted&&tab.App==""&&app!="Practice"&&app!="PowerPoint")Discover(w,app);
         var selection=live.Describe(Scene());
         lock(guard){
-            var found=tab.App==""&&Discovery&&app!="Desktop"&&app!="Browser"&&scanWindow==w?discovered:new List<Found>();
-            return json.Serialize(new{status="state",app=app,context=context,selection=selection,
+            var found=tab.App==""&&Discovery&&!restricted&&app!="Practice"&&app!="PowerPoint"&&app!="Browser"&&scanWindow==w?discovered:new List<Found>();
+            return json.Serialize(new{status="state",app=app,context=context,selection=selection,scope=layoutId,browser=tab.App!="",limited=restricted,
+                common=restricted||app=="Practice"?new string[0]:Map["Common"].Keys.ToArray(),
                 keys=Map.ContainsKey(app)?Map[app].Keys.ToArray():new string[0],
                 extra=found.Select(v=>new{v.id,v.label}).ToArray()});
         }
@@ -164,11 +238,36 @@ static class Desk {
 #else
         if(previous==IntPtr.Zero||GetForegroundWindow()!=previous)return false;
 #endif
+        bool scroll=id=="scroll.up"||id=="scroll.down";
+        bool common=Map["Common"].ContainsKey(id);
+        if((scroll||common)&&(profile=="Practice"||restricted))return false;
         if(web.App!=""&&!Map["*"].ContainsKey(id)){
-            if(!Map[profile].ContainsKey(id))return false;
-            if(web.Editor&&id!="prevtab"&&id!="nexttab"&&!WebApps.PageFocused(previous,profile,id))return false;
+            if(!common&&!scroll&&!Map[profile].ContainsKey(id))return false;
+            if((common||web.Editor)&&!scroll&&id!="prevtab"&&id!="nexttab"&&!WebApps.PageFocused(previous,profile,id))return false;
             if(!web.Same(WebApps.Current(previous)))return false;
 #if !TEST
+            if(GetForegroundWindow()!=previous)return false;
+#endif
+        }
+        if(scroll){
+#if TEST
+            if(Tests.Focus!="page"&&Tests.Focus!="type")return false;
+            Tests.Record(id);
+#else
+            if(!Wheel(previous,id=="scroll.up"?120:-120))return false;
+#endif
+            LastAction=profile+"   /   "+id;return true;
+        }
+        if(!web.Editor&&web.App==""&&(common||profile=="Figma"||profile=="Notion"||profile=="VLC"||profile=="Photoshop"||profile=="Spotify")){
+#if TEST
+            if(Tests.Focus=="password")return false;
+#else
+            try{
+                var focus=AutomationElement.FocusedElement;
+                if(focus==null||focus.Current.IsPassword)return false;
+                if(focus.Current.ControlType==ControlType.Edit&&!common&&
+                    (profile=="VLC"||profile=="Spotify"||id=="smaller"||id=="bigger"||id=="autolayout"||id=="fit"||id=="zoomselection"))return false;
+            }catch{return false;}
             if(GetForegroundWindow()!=previous)return false;
 #endif
         }
@@ -184,7 +283,7 @@ static class Desk {
             return verified;
         }
         int[] keys;
-        if(Map["*"].TryGetValue(id,out keys)||(Map.ContainsKey(profile)&&Map[profile].TryGetValue(id,out keys))){
+        if(Map["*"].TryGetValue(id,out keys)||Map["Common"].TryGetValue(id,out keys)||(Map.ContainsKey(profile)&&Map[profile].TryGetValue(id,out keys))){
             #if TEST
             bool ok=true;Tests.Record(id);
 #else
@@ -193,7 +292,7 @@ static class Desk {
             if(ok)LastAction=profile+"   /   "+id;return ok;
         }
         Found entry;
-        lock(guard){entry=discovered.Find(a=>a.id==id);if(!Discovery||entry==null||scanWindow!=previous)return false;}
+        lock(guard){entry=discovered.Find(a=>a.id==id);if(restricted||profile=="Practice"||profile=="PowerPoint"||!Discovery||entry==null||scanWindow!=previous)return false;}
         try{
             var e=entry.el;
             if(e.Current.IsOffscreen||!e.Current.IsEnabled||e.Current.Name!=entry.label||!Safe.Contains(entry.label))return false;
@@ -201,6 +300,18 @@ static class Desk {
             if(GetForegroundWindow()!=previous)return false;
             inv.Invoke();LastAction=profile+"   /   "+entry.label;return true;
         }catch{return false;}
+    }
+    [DllImport("user32.dll")] static extern bool GetCursorPos(out System.Drawing.Point point);
+    [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(System.Drawing.Point point);
+    [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr w,uint flag);
+    static bool Wheel(IntPtr expected,int delta){
+        System.Drawing.Point cursor;
+        if(!GetCursorPos(out cursor)||GetAncestor(WindowFromPoint(cursor),2)!=expected)return false;
+        foreach(int k in new[]{16,17,18,91,92})if((GetAsyncKeyState(k)&0x8000)!=0)return false;
+        var input=new INPUT{type=0};
+        input.input.mouse.flags=0x0800;
+        input.input.mouse.data=unchecked((uint)delta);
+        return GetForegroundWindow()==expected&&SendInput(1,new[]{input},Marshal.SizeOf(typeof(INPUT)))==1;
     }
     static bool Send(int[] keys){
         foreach(int k in new[]{16,17,18,91,92})if((GetAsyncKeyState(k)&0x8000)!=0)return false;

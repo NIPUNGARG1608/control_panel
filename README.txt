@@ -1,6 +1,6 @@
 ﻿ControlPad  /  Windows prototype
 
-Run ControlPad.exe from the extracted folder on your Windows laptop. The phone uses its browser. No account, internet service or installation on the phone is needed. This test build is unsigned.
+Run the standalone ControlPad.exe on your Windows laptop. The phone uses its browser. No account, internet service or installation on the phone is needed. This test build is unsigned.
 
 PAIR
 1. Connect both devices to the same trusted private Wi-Fi. For a phone hotspot, join it from Windows and select Wi-Fi. For a Windows hotspot, enable Mobile hotspot in Windows Settings, join from the phone and select the hotspot adapter after clicking Refresh.
@@ -8,11 +8,17 @@ PAIR
 3. Scan the QR code with your phone camera. Compare the six digits and click Allow this phone on the laptop only if they match.
 4. Leave the browser tab open. Use Stop or Disconnect on the laptop to end access. Stop before switching networks, then refresh and pair again.
 
-WEB APPS  /  0.2 beta
+ADAPTIVE CONTROLS  /  0.3 beta
+- Position the laptop cursor over the active window. On the phone, tap or hold the scroll arrows, or swipe the Scroll strip. Holding repeats for up to ten seconds. Release modifier keys first. A wheel gesture can zoom in some apps.
+- The Auto menu also offers Read, Edit, Present, Navigate and Media. Try a layout and use Customize to name it or change buttons. To restore app-specific shortcuts, choose Auto.
+- New profiles include Figma, Notion, Spotify, GitHub repository pages, Photoshop, Acrobat, VS Code and VLC. Shortcuts rely on the current app, keyboard layout and selection. Test on a copy.
+- Unrecognized apps and sites get separate layout IDs when detection is available. A random key in %LOCALAPPDATA%\ControlPad\layouts.key produces these IDs. Names you enter stay in the phone browser. With address detection off or unavailable, sites share browser controls. Some sensitive windows only get media controls.
+
+WEB APPS
 After updating, close the old Windows app and phone tab. Start the new executable and scan a fresh QR code. Keep Detect web apps from address bar switched on.
 - Open a Canva design in Chrome or Edge, click an element in the editor and use the phone's arrows or swipe pad. Choose Large for Shift + arrow. Exit text editing before inserting shapes. The dashboard and view-only links keep browser controls.
 - Edit a Google Slides presentation to move selected objects. Google Docs and Sheets editors have formatting and navigation buttons. On a YouTube watch page, click the player first and use the seek dial.
-- The Windows app checks the active browser address locally through Windows accessibility while connected. It sends a short profile name to the phone. It does not send or log the address, tab title, design text or browsing history. Use the checkbox to turn detection off for this session.
+- The Windows app checks the active browser address locally through Windows accessibility while connected. It sends the profile name, controls and an opaque layout ID to the paired phone. It does not send or log the address, tab title, design text or browsing history. Use the checkbox to turn detection off for this session.
 - Keep the address bar visible and click the page. If the profile stays on Browser, try a standard, non-full-screen Chrome or Edge window. Unknown sites get normal browser controls. If the site or browser does not expose enough information to identify focus, web shortcuts may be blocked. Keyboard shortcuts can vary by app, keyboard, language and current focus. Test on a copy first. This version cannot inspect selected Canva objects or verify that a website applied a shortcut.
 
 PRACTICE
