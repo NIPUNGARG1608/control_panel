@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ControlPad — Your phone, your shortcuts</title>
+<meta name="description" content="Use your phone as a control pad for Windows. Try the interactive demo, get the Windows beta and pair over Wi-Fi or a hotspot.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23553aea'/%3E%3Cpath stroke='white' stroke-width='4' d='M9 10h14M9 16h8M9 22h14'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<script src="/demo.js" defer></script>
+</head>
+<body>
+<header>
+<a class="brand" href="./"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>ControlPad</a>
+<nav><a href="#setup">Setup</a><a href="https://github.com/NIPUNGARG1608/control_panel">GitHub ↗</a></nav>
+</header>
+<main>
+<section class="hero">
+<div class="intro">
+<div class="eyebrow"><span></span> WINDOWS BETA &nbsp; / &nbsp; 0.2</div>
+<h1>Your phone.<br>Your <em>control<br class="wide"> pad.</em></h1>
+<p>Nudge a shape in Canva, format a Google Doc or skip ahead on YouTube. Switch apps on your PC and the controls on your phone change with you.</p>
+<div class="actions"><a class="download" href="/ControlPad.exe" download><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M1 1h8v8H1zm10 0h8v8h-8zM1 11h8v8H1zm10 0h8v8h-8z"/></svg>Download for Windows</a><a class="try" href="#preview">Try the demo ↓</a></div>
+<p class="note">Standalone .exe · Unsigned beta · <a href="#security">Windows warnings</a></p>
+</div>
+<div class="stage" id="preview" role="region" aria-label="Interactive browser demo">
+<div class="label"><b></b> INTERACTIVE DEMO</div>
+<div class="screen">
+<div class="bar"><i></i><i></i><i></i><span>Practice canvas</span></div>
+<div class="art" aria-hidden="true">
+<div class="piece"><div class="orb"></div></div>
+<div class="piece"><div class="star"></div></div>
+<div class="piece"><div class="arch"></div></div>
+</div>
+<div class="status" id="status" role="status">3 shapes selected</div>
+</div>
+<div class="phone">
+<div class="notch"></div>
+<div class="phoneTitle">ControlPad <i></i></div>
+<div class="controls" role="group" aria-label="Align shapes">
+<button data-align="Top" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M4 5h24M11 11v15M21 11v8"/></svg>Top</button>
+<button data-align="Middle" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M4 16h24M11 6v20M21 10v12"/></svg>Middle</button>
+<button data-align="Bottom" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M4 27h24M11 6v15M21 13v8"/></svg>Bottom</button>
+</div>
+<label for="gap">Spacing <output id="value" for="gap">12</output></label>
+<input type="range" min="0" max="24" value="12" id="gap">
+<button id="reset">↺ &nbsp; Reset</button>
+</div>
+<div class="caption">Tap Top, then slide Spacing.<br><span>This demo only moves the shapes here.</span></div>
+</div>
+</section>
+<section id="setup">
+<h2>Pair your own devices</h2>
+<ol>
+<li><h3>Join the same network</h3><p>Use trusted private Wi-Fi or connect one device to the other’s hotspot. Guest networks can block pairing.</p></li>
+<li><h3>Open ControlPad on Windows</h3><p>Choose your Wi-Fi or hotspot adapter and click <strong>Start pairing</strong>. Scan the QR code on your laptop with your phone camera. No phone app required.</p></li>
+<li><h3>Match the six digits</h3><p>If both screens match, click <strong>Allow this phone</strong>. Keep the phone tab open and try <strong>Practice controls</strong> on your PC.</p></li>
+</ol>
+<details id="security"><summary>Why might Windows warn me?</summary>
+<p>The beta is unsigned. Windows may warn you or block it. Keep your security settings on. If Windows blocks the file, you can still try the browser demo. For a manual check, compare the file’s SHA-256 with the <a href="https://github.com/NIPUNGARG1608/control_panel#download-verification">published checksum</a>. A match confirms the files are identical, but doesn’t certify safety.</p></details>
+<details><summary>Where does my phone connect?</summary><p>The QR code connects your phone directly to your laptop. This website has no access to either device’s controls. Local traffic is unencrypted, so only pair on a network you trust. Never forward the port to the internet. Choose <strong>Stop</strong> on the laptop when you’re done.</p></details>
+<details><summary>Why do I still see browser controls?</summary><p>Keep web app detection on in ControlPad. Open an editable Canva design or Google document in Chrome or Edge with the address bar visible, then click inside the editor. Other pages can show browser controls. Try shortcuts on a copy first. <a href="https://github.com/NIPUNGARG1608/control_panel/blob/main/README.txt">Read the setup guide ↗</a></p></details>
+</section>
+</main>
+<footer>ControlPad &nbsp; / &nbsp; Windows beta <a href="#">Back to top ↑</a></footer>
+</body>
+</html>

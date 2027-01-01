@@ -13,3 +13,5 @@ node_modules/
 bin/
 obj/
 *-check.png
+/dist/
+/.wrangler/

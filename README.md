@@ -3,7 +3,7 @@
 Turn your phone into a control pad for the app or browser tab in front of you. In a Canva design, swipe to move a selected element. Switch to a YouTube video and the phone becomes a playback controller.
 
 **Windows beta · 0.2**  
-[Download ControlPad.exe](https://github.com/NIPUNGARG1608/control_panel/raw/refs/heads/main/downloads/ControlPad.exe) · [Setup and troubleshooting](README.txt)
+[Try the interactive preview](https://control-panel.gargnipun1606.workers.dev/) · [Download ControlPad.exe](https://github.com/NIPUNGARG1608/control_panel/raw/refs/heads/main/downloads/ControlPad.exe) · [Setup and troubleshooting](README.txt)
 
 Upgrading from 0.1? Close the previous app and phone tab, open the new executable, then scan a fresh QR code. No browser extension is required.
 
@@ -58,3 +58,7 @@ The first command generates `ControlPad.exe` in the repository root. The test al
 SHA-256 of the standalone Windows beta in `downloads/`
 
 `b1419af0bca3e57ca5a8918597755a638b192cd3307c2ef9a908b500a1bc8189`
+
+## Public website
+
+Run `node build-site.cjs` from the repo root with Node 22 or newer. It checks the published executable against the checksum above and stages the public files in `dist/`. Cloudflare Workers runs this step through `npx wrangler deploy` using the root Wrangler configuration. Leave the dashboard build command empty. The browser demo runs entirely on the page. The phone controller is served only by the Windows application.
